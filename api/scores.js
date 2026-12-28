@@ -1,4 +1,4 @@
-// Ranking compartido de "Turno de barra".
+// Ranking compartido de Pinta Guys.
 // Cada puntaje es un archivo propio en Vercel Blob y todos los datos van en el nombre:
 //   s/<propinas>_<pintas>_<fecha>_<nombre en base64url>.json
 // Así no hay un archivo único que dos jugadores puedan pisarse al terminar a la vez.
