@@ -140,6 +140,16 @@ body.attract #attract{display:flex}
 #card .keys{font-size:14px;opacity:.75;margin:0 0 16px}
 #card .res{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#0d0f11;font-variant-numeric:tabular-nums}
 #card .res[hidden]{display:none}
+#medals{margin:0 0 10px;padding:6px 8px;border-radius:10px;background:#0d0f11}
+#medals[hidden]{display:none}
+#medals table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+#medals tr:first-child th{font-size:9px;font-weight:600;letter-spacing:0;overflow:hidden;text-transform:uppercase;opacity:.65;padding:2px 3px 4px;text-align:right}
+#medals tr:first-child th:first-child{text-align:left;width:31%}
+#medals th[scope=row]{text-align:left;font-weight:600;padding:4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#medals th i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#medals td{text-align:right;padding:4px 2px;white-space:nowrap;font-size:13px;border-top:1px solid #23272b}
+#medals tr th[scope=row]{border-top:1px solid #23272b}
+#medals td.win{color:var(--amber);font-weight:700}
 #hs{margin:12px 0 0}
 #hs h2{font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.65;color:var(--cream);margin:0 0 4px}
 #hs ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
@@ -174,6 +184,7 @@ body.attract #attract{display:flex}
       <div><small>Daños</small><b id="rDmg">0</b></div>
       <div><small>Récord</small><b id="rBest">$0</b></div>
     </div>
+    <div id="medals" hidden></div>
     <form id="hsForm" hidden><label for="hsName">Tu nombre para el High Score</label><input id="hsName" maxlength="10" autocomplete="off" placeholder="¡Entraste! Tu nombre"><button id="hsSave" type="submit">Guardar</button></form>
     <button id="go">1 jugador</button>
     <button id="mpBtn" type="button">2 a 4 jugadores</button>
@@ -237,7 +248,7 @@ let stations = [], tables = [], stools = [], gapW = 110, sw = 100, door = {x:0, 
 /* jugadores: en solitario hay uno; en multijugador, hasta cuatro. Las variables p, hands, carry, pour,
    invuln, target y say* son siempre las del jugador "en uso": use() las carga y stow() las guarda. */
 const CAPS = ['#F5C800', '#2fd0c0', '#ff7ab0', '#b9a2ff'];
-function mkPlayer(id, ch, name){ return {id, x:0, y:0, r:22, fx:0, fy:1, hands:[], carry:null, pour:null, invuln:0, target:null, sayMsg:'', sayT:0, ch:okCh(ch), name:name || '', inp:{ix:0, iy:0, held:false, pc:0}, pc:0}; }
+function mkPlayer(id, ch, name){ return {id, x:0, y:0, r:22, fx:0, fy:1, hands:[], carry:null, pour:null, invuln:0, target:null, sayMsg:'', sayT:0, ch:okCh(ch), name:name || '', inp:{ix:0, iy:0, held:false, pc:0}, pc:0, st:{sv:0, tp:0, err:0, kg:0}}; }
 let players = [mkPlayer(0, 3, '')], me = 0, custId = 0;
 let p = players[0];
 function use(pl){ p = pl; hands = pl.hands; carry = pl.carry; pour = pl.pour; invuln = pl.invuln; target = pl.target; sayMsg = pl.sayMsg; sayT = pl.sayT; }
@@ -394,7 +405,7 @@ $('hsForm').addEventListener('submit', e => {
 function start(){
   endAttract();
   if (net.mode === 'solo'){ players = [mkPlayer(0, pChar, '')]; me = 0; }
-  players.forEach(q => { q.hands = []; q.carry = null; q.pour = null; q.invuln = 0; q.sayT = 0; q.target = null; q.inp.pc = q.pc = 0; });
+  players.forEach(q => { q.st = {sv:0, tp:0, err:0, kg:0}; q.hands = []; q.carry = null; q.pour = null; q.invuln = 0; q.sayT = 0; q.target = null; q.inp.pc = q.pc = 0; });
   layout(); use(players[me]);
   state = 'play'; time = TURNO; dmg = 0; tips = 0; served = 0; spawnT = 1; invuln = 0; shake = 0; pour = null;
   fetchHS();
@@ -402,9 +413,31 @@ function start(){
   act.held = act.pressed = false;
   $('ov').classList.add('hide');
 }
+/* medallero: quién sirvió más, quién juntó más propina, quién rompió menos y quién cambió más barriles */
+function renderMedals(M, mine){
+  const el = $('medals'); el.textContent = '';
+  M = (M || []).filter(r => Array.isArray(r)).slice(0, 4).map(r => [r[0], cleanN(r[1]) || 'Tino', r[2] | 0, r[3] | 0, r[4] | 0, r[5] | 0]);
+  if (M.length < 2){ el.hidden = true; return; }
+  const cols = [['Pintas', 2, 1, v => v], ['Propinas', 3, 1, v => '$' + v], ['Errores', 4, -1, v => v], ['Barriles', 5, 1, v => v]];
+  const tb = document.createElement('table'), hr = document.createElement('tr');
+  ['Medallero'].concat(cols.map(c => c[0])).forEach(t => { const th = document.createElement('th'); th.textContent = t; th.scope = 'col'; hr.appendChild(th); });
+  tb.appendChild(hr);
+  const best = cols.map(c => { const vs = M.map(r => r[c[1]]); return c[2] > 0 ? (Math.max(...vs) > 0 ? Math.max(...vs) : null) : Math.min(...vs); });
+  M.forEach((r, i) => {
+    const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row';
+    const dot = document.createElement('i'); dot.style.background = CAPS[i % CAPS.length]; th.appendChild(dot);
+    th.appendChild(document.createTextNode(r[1] + (r[0] === mine ? ' (vos)' : ''))); tr.appendChild(th);
+    cols.forEach((c, k) => { const td = document.createElement('td'), win = best[k] !== null && r[c[1]] === best[k]; td.textContent = (win ? '🏅' : '') + c[3](r[c[1]]); if (win) td.className = 'win'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  el.appendChild(tb); el.hidden = false;
+}
 function finish(fired){
   state = 'over'; document.body.classList.add('over'); pour = null; joyEnd(); act.held = false; sfx('end');
-  if (net.mode === 'host') castAll({t:'over', f:fired ? 1 : 0, tp:tips, sv:served, d:Math.min(100, Math.floor(dmg))});
+  actor = null;
+  const M = players.map(q => [q.id, q.name || CHN[q.ch], q.st.sv, q.st.tp, Math.round(q.st.err), q.st.kg]);
+  if (net.mode === 'host') castAll({t:'over', f:fired ? 1 : 0, tp:tips, sv:served, d:Math.min(100, Math.floor(dmg)), M});
+  renderMedals(M, players[me] ? players[me].id : 0);
   const hs = loadHS(), ref = barHS !== null ? barHS : hs, best = Math.max(ref.length ? ref[0].t : 0, fired ? 0 : tips);
   const inLocal = hs.length < 5 || tips > hs[hs.length - 1].t, inBar = barHS !== null && (barHS.length < 10 || tips > barHS[barHS.length - 1].t);
   pending = !fired && tips > 0 && served > 0 && (inLocal || inBar) ? {t:tips, p:served} : null; hsNote = '';
@@ -412,7 +445,7 @@ function finish(fired){
   $('hsForm').hidden = !pending;
   if (pending){ let last = ''; try { last = localStorage.getItem('tractorBarraName') || ''; } catch (_) {} $('hsName').value = last || pName(); }
   renderHS(-1);
-  $('oTitle').textContent = fired ? 'Te mandaron a lavar copas' : 'Turno terminado';
+  $('oTitle').textContent = fired ? (players.length > 1 ? 'Los mandaron a lavar copas' : 'Te mandaron a lavar copas') : 'Turno terminado';
   $('oSub').textContent = fired ? 'Llegaste a 100 de daños antes de que cierre el bar.'
     : tips >= 6000 ? 'Barra impecable. El bar te quiere todos los fines de semana.'
     : tips >= 3500 ? 'Buen turno. Hubo ritmo y casi nadie se fue con sed.'
@@ -426,7 +459,8 @@ function finish(fired){
 function banner(m){ bannerMsg = m; bannerT = 2.8; sfx('bell'); }
 function say(m){ sayMsg = m; sayT = 1.3; }
 function float(x, y, txt, col){ texts.push({x, y, txt, col, t:1.1}); }
-function addDmg(n){ dmg += n; if (dmg >= 100 && state === 'play') finish(true); }
+let actor = null;
+function addDmg(n){ if (actor && actor.st) actor.st.err += n; dmg += n; if (dmg >= 100 && state === 'play') finish(true); }
 function pushOut(o, r, nudge){
   for (const t of tables){
     const dx = o.x - t.x, dy = o.y - t.y, d = Math.hypot(dx, dy) || .01, min = t.r + r;
@@ -568,7 +602,7 @@ function stepPlayer(dt, pl){
       if (!carry) say(s.keg <= .5 ? 'Traé un barril lleno de atrás' : 'Todavía tiene cerveza');
       else if (carry.beer !== s.beer) say('Ese barril es de ' + carry.beer.name);
       else if (s.keg > .5) say('Todavía tiene cerveza');
-      else { s.keg = KEGCAP; carry = null; float(s.x, COR1 - 10, 'Barril conectado', '#9be28f'); }
+      else { s.keg = KEGCAP; carry = null; if (actor && actor.st) actor.st.kg++; float(s.x, COR1 - 10, 'Barril conectado', '#9be28f'); }
     } else if (carry) say('Tenés un barril en las manos');
     else {
       const ws = custs.filter(c => c.table === target.t && c.state === 'wait');
@@ -578,7 +612,7 @@ function stepPlayer(dt, pl){
         if (i < 0) continue;
         const h = hands.splice(i, 1)[0];
         const tip = Math.round((200 + 300 * (c.pat / c.patMax)) * (h.level >= .85 ? 1 : .6) / 10) * 10;
-        tips += tip; served++; done++;
+        tips += tip; served++; done++; if (actor && actor.st){ actor.st.sv++; actor.st.tp += tip; }
         if (served % 7 === 0 && dmg < 15){ bossMsg = pick(BOSS_SAYS[0]).replace('{n}', pName()); bossT = 2.6; bossGood = true; }
         c.state = 'drink'; c.t = 5; c.level = h.level; talk(c, pick(THANKS));
         float(c.x, c.y - 70, '+$' + tip, '#9be28f');
@@ -601,7 +635,7 @@ function update(dt){
   const prog = 1 - time / TURNO;
   if (shake > 0) shake -= dt;
 
-  for (const pl of players){ use(pl); stepPlayer(dt, pl); stow(pl); if (state !== 'play') return; }
+  for (const pl of players){ actor = pl; use(pl); stepPlayer(dt, pl); stow(pl); actor = null; if (state !== 'play') return; }
   use(players[me] || players[0]);
 
   /* clientes */
@@ -660,7 +694,7 @@ function update(dt){
           if (hands.length && invuln <= 0){
             talk(c, pick(SPILL), true); emote(c, '😠', 1.4); c.bumpT = 4; sfx('spill');
             hands.forEach((h, i) => spills.push({x:p.x + (i - (hands.length - 1) / 2) * 22 + (Math.random() - .5) * 10, y:p.y + 8 + (Math.random() - .5) * 14, col:h.beer.col, t:16, r:5 + Math.random() * 2, k:Math.random() * 99}));
-            addDmg(4 * hands.length); hands = []; invuln = 1.2; if (pl === players[me]) shake = .3;
+            if (pl.st) pl.st.err += 4 * hands.length; addDmg(4 * hands.length); hands = []; invuln = 1.2; if (pl === players[me]) shake = .3;
             float(p.x, p.y - 44, 'Se volcó', '#ff8f7a');
           } else if (!hands.length && !(c.bumpT > 0)){ talk(c, pick(BUMP)); c.bumpT = 4; }
         }
@@ -1492,7 +1526,7 @@ function guestData(d){
   else if (d.t === 'lobby' && Array.isArray(d.L)){ if (state !== 'play') renderLobby(d.L); }
   else if (d.t === 'full') mpStatus('La sala ya tiene cuatro jugadores.');
   else if (d.t === 'start' && d.w){
-    endAttract();
+    endAttract(); $('medals').hidden = true;
     players = [mkPlayer(net.myId, pChar, myName())]; me = 0; net.lastK = 0;
     layout(d.w); use(players[0]);
     custs = []; texts = []; spills = []; time = TURNO; dmg = 0; tips = 0; served = 0; tens = 0; tvGoal = 0; bannerT = 0; shake = 0;
@@ -1560,6 +1594,7 @@ function guestOver(d, why){
   $('oSub').textContent = why || 'Esperando que el anfitrión empiece otro turno.';
   $('rTips').textContent = '$' + tips; $('rServed').textContent = served; $('rDmg').textContent = Math.min(100, Math.floor(dmg));
   $('rBest').textContent = barHS && barHS.length ? '$' + barHS[0].t : '-';
+  renderMedals(d && Array.isArray(d.M) ? d.M : [], net.myId);
   $('oRes').hidden = false; $('hsForm').hidden = true; $('ov').classList.remove('hide');
 }
 $('mpBtn').addEventListener('click', () => { startMusic(); hostRoom(); });
