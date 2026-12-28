@@ -243,13 +243,13 @@ const BEERS = [
   {name:'IPA 40', lines:['IPA 40'], col:'#c9690f'},
   {name:'Tractor Oil', lines:['TRACTOR', 'OIL'], col:'#2b1b14'}
 ];
-const THIRST = ['Qué sed tengo', 'Tengo sed', '¿Y la birra?', 'Se me seca la garganta', '¿Viene esa pinta?', 'Estoy seco', 'Mozo, por acá', '¿Me viste, no?', 'Hace calor, eh', 'Una fresquita, porfa', 'Sigo esperando', '¿Falta mucho?', 'Tengo la boca como lija', 'Cuando puedas, eh', 'Acá seguimos', '¿Se acordaron de mí?'];
-const ANGRY = ['¡Dale, flaco!', '¡Me seco!', '¿Hoy sale?', '¡Eh, la birra!', 'Che, ¿y lo mío?', '¡Dale que me voy!', '¿La están fabricando?', '¡Hace una hora que espero!', '¡Mozo!', '¿Soy invisible?', '¡Movete, dale!', '¡Uh, qué lentitud!', '¿La traés de Alemania?', '¡Me salen telarañas!', '¡Dale, que se hace de día!', '¿Tengo que ir yo?', '¡{n}, dale!', '¡{n}! ¿Y lo mío?'];
+const THIRST = ['Qué sed tengo', 'Tengo sed', '¿Y la birra?', 'Se me seca la garganta', '¿Viene esa pinta?', 'Estoy seco', '{Mozo/Moza}, por acá', '¿Me viste, no?', 'Hace calor, eh', 'Una fresquita, porfa', 'Sigo esperando', '¿Falta mucho?', 'Tengo la boca como lija', 'Cuando puedas, eh', 'Acá seguimos', '¿Se acordaron de mí?'];
+const ANGRY = ['¡Dale, {flaco/flaca}!', '¡Me seco!', '¿Hoy sale?', '¡Eh, la birra!', 'Che, ¿y lo mío?', '¡Dale que me voy!', '¿La están fabricando?', '¡Hace una hora que espero!', '¡{Mozo/Moza}!', '¿Soy invisible?', '¡Movete, dale!', '¡Uh, qué lentitud!', '¿La traés de Alemania?', '¡Me salen telarañas!', '¡Dale, que se hace de día!', '¿Tengo que ir yo?', '¡{n}, dale!', '¡{n}! ¿Y lo mío?'];
 const HAPPY = ['¡Qué rica estaba!', 'Riquísima', '¡Un lujo!', 'Bien tirada', 'Otra igual después', 'Espectacular', '¡Qué buena birra!', 'Diez puntos', 'Entró como agua', '¡Tremenda!', 'La mejor de la ciudad', 'Me voy contento', 'Vuelvo mañana', '¡Qué nivel!', 'Esto es vida', '¡Aplausos para el cervecero!'];
 const GONE = ['Me voy a otro bar', 'Así no se puede', 'Chau, me cansé', 'No vuelvo más', 'Me fui', 'Un desastre esto', 'Pésima atención', 'Me voy con sed', 'Ya fue, me voy', 'Qué falta de respeto', 'Me cansé de esperar', 'Les pongo una estrella'];
-const THANKS = ['¡Gracias, amigo!', '¡Gracias, vieja!', 'Uy, está bien fría', '¡Salud!', 'Gracias, capo', '¡Esa!', 'Mirá esa espuma', 'Justo lo que quería', '¡Genio!', 'Gracias, crack', '¡Al fin!', '¡Qué pinta!', 'Gracias, maestro', '¡Vamos todavía!', 'Helada, como me gusta', '¡Sos un grande!', '¡Qué color tiene!', 'Gracias, campeón', '¡Venga esa belleza!', '¡Así da gusto!', '¡Gracias, {n}!', '¡Grande, {n}!', '{n}, sos lo más'];
+const THANKS = ['¡Gracias, {amigo/amiga}!', '¡Gracias, {vieja/genia}!', 'Uy, está bien fría', '¡Salud!', 'Gracias, {capo/capa}', '¡Esa!', 'Mirá esa espuma', 'Justo lo que quería', '¡{Genio/Genia}!', 'Gracias, crack', '¡Al fin!', '¡Qué pinta!', 'Gracias, {maestro/maestra}', '¡Vamos todavía!', 'Helada, como me gusta', '¡Sos {un/una} grande!', '¡Qué color tiene!', 'Gracias, {campeón/campeona}', '¡Venga esa belleza!', '¡Así da gusto!', '¡Gracias, {n}!', '¡Grande, {n}!', '{n}, sos lo más'];
 const BUMP = ['¡Cuidado!', '¡Epa!', '¡Ojo, che!', 'Pasá, pasá', '¡Mirá por dónde vas!', '¡Uy, perdón!', '¡Despacito!', '¡Che, tranquilo!', '¿Estás apurado?', '¡Casi me tirás!', '¡Opa!', '¡Tocá bocina!'];
-const SPILL = ['¡Me ensuciaste la ropa!', '¡Tenés que tener cuidado!', '¡Cuidado!', '¡Uh, me mojaste todo!', '¡Mi remera nueva!', '¡Qué desastre, flaco!', '¡Me bañaste en birra!', '¡Noooo!', '¡La camisa blanca!', '¡Estoy empapado!', '¡Qué hacés, loco!', '¡Me la debés!', '¡Olor a birra todo el día!', '¡Mirá cómo me dejaste!', '¡Y encima estaba fría!'];
+const SPILL = ['¡Me ensuciaste la ropa!', '¡Tenés que tener cuidado!', '¡Cuidado!', '¡Uh, me mojaste todo!', '¡Mi remera nueva!', '¡Qué desastre, {flaco/flaca}!', '¡Me bañaste en birra!', '¡Noooo!', '¡La camisa blanca!', '¡Estoy empapado!', '¡Qué hacés, {loco/loca}!', '¡Me la debés!', '¡Olor a birra todo el día!', '¡Mirá cómo me dejaste!', '¡Y encima estaba fría!'];
 const GOL = ['¡GOOOL!', '¡Golazo!', '¡Vamos todavía!', '¡Qué golazo!', '¡Gooool, papá!', '¡Tomá!', '¡Adentro!', '¡Qué definición!'];
 const OTRA = ['¡Otra!', 'Una más y me voy', 'Servime otra', 'La última... mentira', '¡Otra ronda!', 'Repetimos', 'Dame la hermana', 'Otra y la cuenta', '¿Sale otra?', 'No me voy sin otra', '¡Marche otra!', 'La del estribo'];
 const LAUGH = ['¡Jajaja!', 'Jajajá, qué bueno', '¡Me muero, jaja!', 'Jijiji', '¡Nooo, jajaja!', '¡Jajaja, pará!', 'Jua jua jua', '¡Qué personaje!', '¡Me hacés llorar, jaja!', 'Jajaja, contala de nuevo', '¡No puedo más, jaja!', 'Jajaja, ¡mentira!'];
@@ -273,7 +273,11 @@ const pick = a => {
 function emote(c, e, delay){ c.emoQ = {e, d:delay || 0}; }
 const CHN = {3:'Tino', 4:'Tina', 5:'Rulo', 6:'Colo'}, okCh = c => CHN[c] ? +c : 3;
 const pName = () => CHN[p && p.ch] || 'Tino';
-function talk(c, txt, hot){ txt = txt.replace('{n}', pName()); c.say = txt; c.sayT = 2.6; c.hot = !!hot; }
+/* a quién le hablan: al que está atendiendo o, si no hay nadie en particular, a cualquiera del equipo */
+let spk = null;
+function gtxt(txt){ const w = spk || (typeof actor !== 'undefined' && actor) || players[Math.floor(Math.random() * players.length)] || p, fem = w && (w.ch === 4 || w.ch === 6);
+  return txt.replace('{n}', (w && (w.name || CHN[w.ch])) || 'Tino').replace(/\{([^{}\/]*)\/([^{}]*)\}/g, (m, a, b) => fem ? b : a); }
+function talk(c, txt, hot){ txt = gtxt(txt); c.say = txt; c.sayT = 2.6; c.hot = !!hot; }
 const SHIRTS = ['#6f8fb8','#b86f8a','#8ab86f','#b8a56f','#8f6fb8','#6fb8b0','#c77f52'];
 const CAM = 220, BH = 110, BARH = CAM + BH, COR0 = 78, COR1 = 138, CTR0 = BARH + 96, CTR1 = CTR0 + 46, FL = CTR1 + 64, KEGCAP = 7, TURNO = 180, FONT = '"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 
@@ -289,6 +293,7 @@ let p = players[0];
 function use(pl){ p = pl; hands = pl.hands; carry = pl.carry; pour = pl.pour; invuln = pl.invuln; target = pl.target; sayMsg = pl.sayMsg; sayT = pl.sayT; }
 function stow(pl){ pl.hands = hands; pl.carry = carry; pl.pour = pour; pl.invuln = invuln; pl.target = target; pl.sayMsg = sayMsg; pl.sayT = sayT; }
 let hands = [], custs = [], texts = [];
+let tipI = -1;
 let time = 0, dmg = 0, tips = 0, served = 0, spawnT = 1, invuln = 0, shake = 0, pour = null;
 let sayT = 0, sayMsg = '', carry = null, doorW = 120, spills = [], tens = 0, tvNext = 30, tvGoal = 0, bannerMsg = '', bannerT = 0, warn = 0, lastTick = 99, rareT = 0;
 const keys = {}, joy = {id:null, ox:0, oy:0, x:0, y:0}, act = {held:false, pressed:false};
@@ -452,7 +457,7 @@ function start(){
   layout(); use(players[me]);
   state = 'play'; time = 0; dmg = 0; tips = 0; served = 0; spawnT = 1; invuln = 0; shake = 0; pour = null;
   fetchHS();
-  hands = []; custs = []; texts = []; sayT = 0; carry = null; spills = []; tens = 0; tvNext = 25 + Math.random() * 25; tvGoal = 0; warn = 0; lastTick = 99; rareT = 20 + Math.random() * 40; banner('¡Abrió el bar! Aguantá');
+  hands = []; custs = []; texts = []; sayT = 0; carry = null; spills = []; tens = 0; tvNext = 25 + Math.random() * 25; tvGoal = 0; warn = 0; lastTick = 99; rareT = 20 + Math.random() * 40; tipI = -1; sfx('bell');
   act.held = act.pressed = false;
   $('ov').classList.add('hide');
 }
@@ -655,7 +660,7 @@ function stepPlayer(dt, pl){
         const h = hands.splice(i, 1)[0];
         const tip = Math.round((200 + 300 * (c.pat / c.patMax)) * (h.level >= .85 ? 1 : .6) / 10) * 10;
         tips += tip; served++; done++; if (actor && actor.st){ actor.st.sv++; actor.st.tp += tip; }
-        if (served % 7 === 0 && dmg < 15){ bossMsg = pick(BOSS_SAYS[0]).replace('{n}', pName()); bossT = 2.6; bossGood = true; }
+        if (served % 7 === 0 && dmg < 15){ bossMsg = gtxt(pick(BOSS_SAYS[0])); bossT = 2.6; bossGood = true; }
         c.state = 'drink'; c.t = 5; c.level = h.level; talk(c, pick(THANKS));
         float(c.x, c.y - 70, '+$' + tip, '#9be28f');
       }
@@ -668,6 +673,10 @@ function stepPlayer(dt, pl){
 function update(dt){
   /* supervivencia: el reloj cuenta lo que aguantás; el turno termina cuando el jefe te echa */
   time += dt;
+  if (time < 10.4){   /* mientras llega el primer cliente: de qué va, en cuatro carteles cortos */
+    const k = Math.floor(time / 2.6);
+    if (k !== tipI && k < 4){ tipI = k; bannerMsg = ['1 · Mantené apretado en la canilla', '2 · Llevá la pinta a quien la pidió', '3 · Barril vacío: cambialo en la cámara', '¡Que nadie espere o el jefe te echa!'][k]; bannerT = 2.5; }
+  }
   { const mn = Math.floor(time / 60); if (mn > warn){ warn = mn; banner(mn === 1 ? '1 minuto · se llena el bar' : mn + ' minutos · ¡más ritmo!'); } }
   if (dmg >= 85){ const sec = Math.floor(time); if (sec !== lastTick){ lastTick = sec; sfx(dmg >= 95 ? 'tick2' : 'tick'); } }
   if (bannerT > 0) bannerT -= dt;
@@ -727,7 +736,7 @@ function update(dt){
     }
     if (c.state === 'in' || c.state === 'out'){
       for (const pl of players){
-        use(pl);
+        use(pl); spk = pl;
         const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || .01, min = p.r + 16;
         if (d < min){
           if (!pour){ p.x = c.x + dx / d * min; p.y = c.y + dy / d * min; }
@@ -738,7 +747,7 @@ function update(dt){
             float(p.x, p.y - 44, 'Se volcó', '#ff8f7a');
           } else if (!hands.length && !(c.bumpT > 0)){ talk(c, pick(BUMP)); c.bumpT = 4; }
         }
-        stow(pl);
+        stow(pl); spk = null;
         if (state !== 'play') return;
       }
     }
@@ -1402,7 +1411,7 @@ function drawBoss(st, steam){
 function hud(){
   const bd = Math.min(100, Math.floor(dmg)), st = state === 'menu' ? 0 : bd < 15 ? 0 : bd < 35 ? 1 : bd < 55 ? 2 : bd < 78 ? 3 : 4, bl = st === 4 ? Math.floor(performance.now() / 250) & 1 : 0;
   if (st !== bossStage || bl !== bossBlink){
-    if (st > bossStage && bossStage >= 0 && state === 'play'){ bossMsg = pick(BOSS_SAYS[st]).replace('{n}', pName()); bossT = 2.8; bossGood = false; sfx('boss'); }
+    if (st > bossStage && bossStage >= 0 && state === 'play'){ bossMsg = gtxt(pick(BOSS_SAYS[st])); bossT = 2.8; bossGood = false; sfx('boss'); }
     bossStage = st; bossBlink = bl; drawBoss(st, bl);
   }
   if (bd > bossDmg && state === 'play'){ const be = $('boss'); be.classList.remove('hit'); void be.offsetWidth; be.classList.add('hit'); }
