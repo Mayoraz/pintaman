@@ -59,6 +59,10 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #mpList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
 #mpList li{display:flex;align-items:center;gap:6px}
 #mpList i{width:10px;height:10px;border-radius:50%;flex:none}
+#mpList li.wait{opacity:.85;flex-basis:100%}
+#mpList li.wait i{background:var(--amber);box-shadow:0 0 0 0 rgba(245,200,0,.7);animation:led 1.2s ease-out infinite}
+@keyframes led{0%{opacity:1;box-shadow:0 0 0 0 rgba(245,200,0,.7)}70%{opacity:.35;box-shadow:0 0 0 7px rgba(245,200,0,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(245,200,0,0)}}
+@media (prefers-reduced-motion:reduce){#mpList li.wait i{animation:none}}
 #charOpt{display:flex;gap:8px;margin:12px 0 8px}
 #charOpt button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px;border-radius:10px;border:2px solid #2f3438;background:#0d0f11;color:var(--cream);font-family:var(--display);font-size:20px;letter-spacing:1px;cursor:pointer}
 #charOpt button[aria-pressed="true"]{border-color:var(--amber);background:#2a2610;color:var(--amber)}
@@ -568,7 +572,7 @@ function update(dt){
   if (warn < 1 && time <= 120){ warn = 1; banner('Faltan 2 minutos'); }
   if (warn < 2 && time <= 60){ warn = 2; banner('Falta 1 minuto'); }
   if (warn < 3 && time <= 10){ warn = 3; banner('¡Últimos 10 segundos!'); }
-  if (time <= 10){ const sec = Math.ceil(time); if (sec !== lastTick){ lastTick = sec; sfx('tick'); } }
+  if (time <= 10){ const sec = Math.ceil(time); if (sec !== lastTick){ lastTick = sec; sfx(sec <= 3 ? 'tick2' : 'tick'); } }
   if (bannerT > 0) bannerT -= dt;
   if (rareT > 0) rareT -= dt;
   const prog = 1 - time / TURNO;
@@ -707,7 +711,8 @@ const SFX = {
   jealous:[[330, 0, .08, 'square', .16], [262, .09, .12, 'square', .16]],
   empty:[[110, 0, .2, 'sine', .7, 60]],
   bell:[[880, 0, .35, 'sine', .55], [1175, .16, .5, 'sine', .5]],
-  tick:[[1000, 0, .05, 'square', .22]],
+  tick:[[1568, 0, .07, 'square', .42]],
+  tick2:[[2093, 0, .09, 'square', .5]],
   end:[[784, 0, .18, 'triangle', .5], [659, .18, .18, 'triangle', .5], [523, .36, .45, 'triangle', .5]],
   boss:[[140, 0, .32, 'sawtooth', .3, 90]],
   ok:[[523, 0, .08, 'triangle', .4], [784, .08, .14, 'triangle', .4]]
@@ -1329,6 +1334,13 @@ function renderLobby(L){
   const ul = $('mpList'); ul.textContent = '';
   L.forEach((x, i) => { const li = document.createElement('li'); const d = document.createElement('i'); d.style.background = CAPS[i % CAPS.length]; li.appendChild(d);
     li.appendChild(document.createTextNode((x.n || (x.ch === 4 ? 'Tina' : 'Tino')) + (x.id === net.myId || (net.mode === 'host' && i === 0) ? ' (vos)' : i === 0 ? ' (anfitrión)' : ''))); ul.appendChild(li); });
+  if (net.mode === 'host' && L.length < 4){
+    const li = document.createElement('li'); li.className = 'wait'; li.appendChild(document.createElement('i'));
+    li.appendChild(document.createTextNode('Esperando jugador ' + (L.length + 1) + '…')); ul.appendChild(li);
+  }
+  if (net.mode === 'host' && L.length > (net.seen || 1)){ const x = L[L.length - 1]; mpStatus('¡' + (x.n || (x.ch === 4 ? 'Tina' : 'Tino')) + ' entró a la sala ' + net.code + '!'); sfx('ok'); }
+  else if (net.mode === 'host' && L.length < (net.seen || 1)) mpStatus('Sala ' + net.code + ' · pasá el enlace, entran hasta 4');
+  net.seen = L.length;
   if (net.mode === 'guest' && state !== 'play') renderHS(-1);
   if (net.mode === 'host' && state !== 'play') $('go').textContent = L.length > 1 ? 'Empezar turno · ' + L.length + ' jugadores' : 'Empezar turno';
 }
@@ -1341,7 +1353,7 @@ function hostRoom(){
   mpStatus('Creando la sala...'); $('mpBtn').hidden = true;
   loadPeer(() => {
     if (net.peer){ try { net.peer.destroy(); } catch (e) {} }
-    net.code = mkCode(); net.mode = 'host'; net.nextId = 1;
+    net.code = mkCode(); net.mode = 'host'; net.nextId = 1; net.seen = 1;
     players = [mkPlayer(0, pChar, myName())]; me = 0; use(players[0]);
     let peer;
     try { peer = net.peer = new Peer(ROOM + net.code, peerOpts()); } catch (e){ net.mode = 'solo'; mpStatus('Este navegador no permite el multijugador.'); $('mpBtn').hidden = false; return; }
@@ -1517,7 +1529,8 @@ $('mpCopy').addEventListener('click', () => {
 $('mpShare').addEventListener('click', () => { try { navigator.share({title:'Turno de barra', text:'Vení a atender el bar conmigo', url:$('mpUrl').value}).catch(() => {}); } catch (e) {} });
 addEventListener('pointerdown', () => { if (net.mode === 'guest') startMusic(); }, {once:false, passive:true});
 
-let last = performance.now();
+let last = performance.now(), lastTf = '';
+const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   readInput();
@@ -1529,6 +1542,15 @@ function frame(now){
     }
   }
   draw(); hud();
+  {
+    /* últimos 10 segundos: un sacudón con cada segundo, cada vez más fuerte */
+    let tf = '';
+    if (state === 'play' && time <= 10 && time > 0 && !calm){
+      const fr = time % 1, k = fr > .72 ? (fr - .72) / .28 : 0, amp = k * (2.5 + (10 - time) * .55);
+      if (amp > .2) tf = 'translate(' + ((Math.random() - .5) * 2 * amp).toFixed(1) + 'px,' + ((Math.random() - .5) * 2 * amp).toFixed(1) + 'px)';
+    }
+    if (tf !== lastTf){ lastTf = tf; $('gl').style.transform = tf; cv.style.transform = tf; }
+  }
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
