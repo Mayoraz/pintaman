@@ -293,38 +293,65 @@ function loadHS(){
     return a.sort((x, y) => y.t - x.t).slice(0, 5);
   } catch (_) { return []; }
 }
+/* ranking compartido del bar: solo existe donde el sitio tiene /api/scores; si no, queda el del dispositivo */
+let barHS = null, hsNote = '';
+const okRow = e => e && typeof e.t === 'number' && typeof e.n === 'string';
+function fetchHS(){
+  try {
+    fetch('/api/scores', {headers:{Accept:'application/json'}})
+      .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null)
+      .then(j => { if (j && Array.isArray(j.scores)){ barHS = j.scores.filter(okRow).slice(0, 10); if (state !== 'play') renderHS(-1); } })
+      .catch(() => {});
+  } catch (e) {}
+}
 function renderHS(mark){
-  const a = loadHS(), el = $('hs'); el.textContent = '';
-  const h = document.createElement('h2'); h.textContent = 'High Score'; el.appendChild(h);
-  if (!a.length){ const q = document.createElement('p'); q.textContent = 'Todavía no hay puntajes en este dispositivo.'; el.appendChild(q); return; }
-  const ol = document.createElement('ol');
-  a.forEach((e, i) => {
-    const li = document.createElement('li'); if (i === mark) li.className = 'me';
-    [String(i + 1), e.n, '$' + e.t, e.p ? e.p + ' pintas' : ''].forEach(t => { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); });
-    ol.appendChild(li);
-  });
-  el.appendChild(ol);
+  const shared = barHS !== null, a = shared ? barHS.slice(0, 5) : loadHS(), el = $('hs'); el.textContent = '';
+  const h = document.createElement('h2'); h.textContent = shared ? 'High Score del bar' : 'High Score'; el.appendChild(h);
+  if (!a.length){ const q = document.createElement('p'); q.textContent = shared ? 'Todavía no hay puntajes. ¡Estrená el ranking!' : 'Todavía no hay puntajes en este dispositivo.'; el.appendChild(q); }
+  else {
+    const ol = document.createElement('ol');
+    a.forEach((e, i) => {
+      const li = document.createElement('li'); if (i === mark) li.className = 'me';
+      [String(i + 1), String(e.n).slice(0, 10), '$' + e.t, e.p ? e.p + ' pintas' : ''].forEach(t => { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); });
+      ol.appendChild(li);
+    });
+    el.appendChild(ol);
+  }
+  if (hsNote){ const q = document.createElement('p'); q.textContent = hsNote; q.style.marginTop = '6px'; el.appendChild(q); }
 }
 $('hsForm').addEventListener('submit', e => {
   e.preventDefault(); if (!pending) return;
   const n = ($('hsName').value || '').trim().slice(0, 10) || 'Anónimo', me = {n, t:pending.t, p:pending.p};
   const a = loadHS(); a.push(me); a.sort((x, y) => y.t - x.t); const top = a.slice(0, 5);
   try { localStorage.setItem('tractorBarraHS', JSON.stringify(top)); localStorage.setItem('tractorBarraName', n); } catch (_) {}
-  pending = null; $('hsForm').hidden = true; $('rBest').textContent = '$' + top[0].t; renderHS(top.indexOf(me));
+  pending = null; $('hsForm').hidden = true;
+  if (barHS === null){ $('rBest').textContent = '$' + top[0].t; hsNote = ''; renderHS(top.indexOf(me)); return; }
+  hsNote = 'Guardando en el ranking del bar...'; renderHS(-1);
+  fetch('/api/scores', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(me)})
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => {
+      barHS = (j.scores || []).filter(okRow).slice(0, 10);
+      hsNote = j.rank ? 'Quedaste en el puesto ' + j.rank + ' del bar.' : '';
+      if (barHS.length) $('rBest').textContent = '$' + barHS[0].t;
+      renderHS(barHS.slice(0, 5).findIndex(x => x.n === me.n && x.t === me.t && x.p === me.p));
+    })
+    .catch(() => { hsNote = 'No se pudo guardar en el ranking del bar. Tu puntaje quedó en este dispositivo.'; renderHS(-1); });
 });
 
 /* ---------- reglas ---------- */
 function start(){
   layout();
   state = 'play'; time = TURNO; dmg = 0; tips = 0; served = 0; spawnT = 1; invuln = 0; shake = 0; pour = null;
+  fetchHS();
   hands = []; custs = []; texts = []; sayT = 0; carry = null; spills = []; tens = 0; tvNext = 25 + Math.random() * 25; tvGoal = 0; warn = 0; lastTick = 99; rareT = 20 + Math.random() * 40; banner('¡Abrió el bar! 3 minutos');
   act.held = act.pressed = false;
   $('ov').classList.add('hide');
 }
 function finish(fired){
   state = 'over'; pour = null; joyEnd(); act.held = false; sfx('end');
-  const hs = loadHS(), best = Math.max(hs.length ? hs[0].t : 0, fired ? 0 : tips);
-  pending = !fired && tips > 0 && (hs.length < 5 || tips > hs[hs.length - 1].t) ? {t:tips, p:served} : null;
+  const hs = loadHS(), ref = barHS !== null ? barHS : hs, best = Math.max(ref.length ? ref[0].t : 0, fired ? 0 : tips);
+  const inLocal = hs.length < 5 || tips > hs[hs.length - 1].t, inBar = barHS !== null && (barHS.length < 10 || tips > barHS[barHS.length - 1].t);
+  pending = !fired && tips > 0 && served > 0 && (inLocal || inBar) ? {t:tips, p:served} : null; hsNote = '';
   $('hsForm').hidden = !pending;
   if (pending){ let last = ''; try { last = localStorage.getItem('tractorBarraName') || ''; } catch (_) {} $('hsName').value = last || pName(); }
   renderHS(-1);
@@ -1264,6 +1291,7 @@ document.querySelectorAll('#charOpt button').forEach(b => b.addEventListener('cl
 { let c = 3; try { c = +localStorage.getItem('tractorBarraChar') || 3; } catch (e) {} setChar(c); }
 layout();
 renderHS(-1);
+fetchHS();
 /* escena de muestra detrás del menú */
 tables[0].n = 2;
 custs.push({...seat(tables[0], 0), state:'wait', table:tables[0], seat:0, beer:BEERS[2], pat:20, patMax:28, col:SHIRTS[0]},
