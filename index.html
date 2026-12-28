@@ -137,7 +137,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
     </div>
     <form id="hsForm" hidden><label for="hsName">Tu nombre para el High Score</label><input id="hsName" maxlength="10" autocomplete="off" placeholder="¡Entraste! Tu nombre"><button id="hsSave" type="submit">Guardar</button></form>
     <div id="hs"></div>
-    <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Chico</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Chica</button></div>
+    <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Tino</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Tina</button></div>
     <div id="sndOpt" role="group" aria-label="Sonido"><span>Sonido</span><button type="button" data-m="0" aria-pressed="true">Todo</button><button type="button" data-m="1" aria-pressed="false">Efectos</button><button type="button" data-m="2" aria-pressed="false">Silencio</button></div>
     <button id="fs" type="button" hidden>Pantalla completa</button>
     <p id="fsNote" hidden>Este navegador no dejó pasar a pantalla completa.</p>
@@ -158,10 +158,10 @@ const BEERS = [
   {name:'Tractor Oil', lines:['TRACTOR', 'OIL'], col:'#2b1b14'}
 ];
 const THIRST = ['Qué sed tengo', 'Tengo sed', '¿Y la birra?', 'Se me seca la garganta', '¿Viene esa pinta?', 'Estoy seco', 'Mozo, por acá', '¿Me viste, no?', 'Hace calor, eh', 'Una fresquita, porfa', 'Sigo esperando', '¿Falta mucho?', 'Tengo la boca como lija', 'Cuando puedas, eh', 'Acá seguimos', '¿Se acordaron de mí?'];
-const ANGRY = ['¡Dale, flaco!', '¡Me seco!', '¿Hoy sale?', '¡Eh, la birra!', 'Che, ¿y lo mío?', '¡Dale que me voy!', '¿La están fabricando?', '¡Hace una hora que espero!', '¡Mozo!', '¿Soy invisible?', '¡Movete, dale!', '¡Uh, qué lentitud!', '¿La traés de Alemania?', '¡Me salen telarañas!', '¡Dale, que se hace de día!', '¿Tengo que ir yo?'];
+const ANGRY = ['¡Dale, flaco!', '¡Me seco!', '¿Hoy sale?', '¡Eh, la birra!', 'Che, ¿y lo mío?', '¡Dale que me voy!', '¿La están fabricando?', '¡Hace una hora que espero!', '¡Mozo!', '¿Soy invisible?', '¡Movete, dale!', '¡Uh, qué lentitud!', '¿La traés de Alemania?', '¡Me salen telarañas!', '¡Dale, que se hace de día!', '¿Tengo que ir yo?', '¡{n}, dale!', '¡{n}! ¿Y lo mío?'];
 const HAPPY = ['¡Qué rica estaba!', 'Riquísima', '¡Un lujo!', 'Bien tirada', 'Otra igual después', 'Espectacular', '¡Qué buena birra!', 'Diez puntos', 'Entró como agua', '¡Tremenda!', 'La mejor de la ciudad', 'Me voy contento', 'Vuelvo mañana', '¡Qué nivel!', 'Esto es vida', '¡Aplausos para el cervecero!'];
 const GONE = ['Me voy a otro bar', 'Así no se puede', 'Chau, me cansé', 'No vuelvo más', 'Me fui', 'Un desastre esto', 'Pésima atención', 'Me voy con sed', 'Ya fue, me voy', 'Qué falta de respeto', 'Me cansé de esperar', 'Les pongo una estrella'];
-const THANKS = ['¡Gracias, amigo!', '¡Gracias, vieja!', 'Uy, está bien fría', '¡Salud!', 'Gracias, capo', '¡Esa!', 'Mirá esa espuma', 'Justo lo que quería', '¡Genio!', 'Gracias, crack', '¡Al fin!', '¡Qué pinta!', 'Gracias, maestro', '¡Vamos todavía!', 'Helada, como me gusta', '¡Sos un grande!', '¡Qué color tiene!', 'Gracias, campeón', '¡Venga esa belleza!', '¡Así da gusto!'];
+const THANKS = ['¡Gracias, amigo!', '¡Gracias, vieja!', 'Uy, está bien fría', '¡Salud!', 'Gracias, capo', '¡Esa!', 'Mirá esa espuma', 'Justo lo que quería', '¡Genio!', 'Gracias, crack', '¡Al fin!', '¡Qué pinta!', 'Gracias, maestro', '¡Vamos todavía!', 'Helada, como me gusta', '¡Sos un grande!', '¡Qué color tiene!', 'Gracias, campeón', '¡Venga esa belleza!', '¡Así da gusto!', '¡Gracias, {n}!', '¡Grande, {n}!', '{n}, sos lo más'];
 const BUMP = ['¡Cuidado!', '¡Epa!', '¡Ojo, che!', 'Pasá, pasá', '¡Mirá por dónde vas!', '¡Uy, perdón!', '¡Despacito!', '¡Che, tranquilo!', '¿Estás apurado?', '¡Casi me tirás!', '¡Opa!', '¡Tocá bocina!'];
 const SPILL = ['¡Me ensuciaste la ropa!', '¡Tenés que tener cuidado!', '¡Cuidado!', '¡Uh, me mojaste todo!', '¡Mi remera nueva!', '¡Qué desastre, flaco!', '¡Me bañaste en birra!', '¡Noooo!', '¡La camisa blanca!', '¡Estoy empapado!', '¡Qué hacés, loco!', '¡Me la debés!', '¡Olor a birra todo el día!', '¡Mirá cómo me dejaste!', '¡Y encima estaba fría!'];
 const GOL = ['¡GOOOL!', '¡Golazo!', '¡Vamos todavía!', '¡Qué golazo!', '¡Gooool, papá!', '¡Tomá!', '¡Adentro!', '¡Qué definición!'];
@@ -170,11 +170,11 @@ const LAUGH = ['¡Jajaja!', 'Jajajá, qué bueno', '¡Me muero, jaja!', 'Jijiji'
 const PHILO = ['¿Y si la vida es espuma?', 'Somos lo que tomamos', 'Pienso, luego pido otra', 'Todo pasa, menos la sed', 'Vos sos un hermano para mí', 'El tiempo es una pinta', '¿Qué es un bar sin amigos?', 'Antes todo era campo', 'Yo de fútbol sé, eh',
   'La espuma es efímera', '¿Existimos o nos sirven?', 'El lunes arranco la dieta', 'La amistad es una ronda', 'Todo vuelve, como la sed', 'Yo antes jugaba bien', '¿Quién inventó el lunes?', 'Te digo algo: te aprecio', 'El lúpulo no miente', 'A mí nadie me entiende', '¿Y si ponemos un bar?', 'Yo vuelvo caminando, eh', 'La vida es un barril: se termina'];
 const BOSS_SAYS = [
-  ['Jefe: así me gusta', 'Jefe: ¡qué turno!', 'Jefe: seguí así', 'Jefe: ¡bien ahí!', 'Jefe: impecable', 'Jefe: esto es un relojito'],
-  ['Jefe: ojo, eh...', 'Jefe: te estoy mirando', 'Jefe: más cuidado', 'Jefe: despacito con las pintas', 'Jefe: atento, atento'],
-  ['Jefe: ¿qué está pasando ahí?', 'Jefe: eso sale del sueldo', 'Jefe: ¡ponete las pilas!', 'Jefe: no me gusta nada', 'Jefe: ¡concentrate!'],
-  ['Jefe: ¡me están rompiendo el bar!', 'Jefe: ¡esa birra vale plata!', 'Jefe: ¡qué desastre!', 'Jefe: ¡así no, eh!', 'Jefe: ¡me va a dar algo!'],
-  ['Jefe: ¡una más y te vas!', 'Jefe: ¡última que te perdono!', 'Jefe: ¡estás al borde!', 'Jefe: ¡mañana hablamos!', 'Jefe: ¡no puedo mirar!']
+  ['Jefe: así me gusta', 'Jefe: ¡qué turno!', 'Jefe: seguí así', 'Jefe: ¡bien ahí!', 'Jefe: impecable', 'Jefe: esto es un relojito', 'Jefe: ¡bien ahí, {n}!', 'Jefe: {n}, sos crack'],
+  ['Jefe: ojo, eh...', 'Jefe: te estoy mirando', 'Jefe: más cuidado', 'Jefe: despacito con las pintas', 'Jefe: atento, atento', 'Jefe: ojo, {n}...'],
+  ['Jefe: ¿qué está pasando ahí?', 'Jefe: eso sale del sueldo', 'Jefe: ¡ponete las pilas!', 'Jefe: no me gusta nada', 'Jefe: ¡concentrate!', 'Jefe: ¡{n}, despertate!'],
+  ['Jefe: ¡me están rompiendo el bar!', 'Jefe: ¡esa birra vale plata!', 'Jefe: ¡qué desastre!', 'Jefe: ¡así no, eh!', 'Jefe: ¡me va a dar algo!', 'Jefe: ¡{n}, por favor!'],
+  ['Jefe: ¡una más y te vas!', 'Jefe: ¡última que te perdono!', 'Jefe: ¡estás al borde!', 'Jefe: ¡mañana hablamos!', 'Jefe: ¡no puedo mirar!', 'Jefe: ¡{n}, a mi oficina!']
 ];
 const rounds = () => { const k = Math.random(); return k < .6 ? 1 : k < .88 ? 2 : 3; };
 /* elige una frase sin repetir las últimas que salieron de esa lista */
@@ -185,7 +185,8 @@ const pick = a => {
   return a[i];
 };
 function emote(c, e, delay){ c.emoQ = {e, d:delay || 0}; }
-function talk(c, txt, hot){ c.say = txt; c.sayT = 2.6; c.hot = !!hot; }
+const pName = () => pChar === 4 ? 'Tina' : 'Tino';
+function talk(c, txt, hot){ txt = txt.replace('{n}', pName()); c.say = txt; c.sayT = 2.6; c.hot = !!hot; }
 const SHIRTS = ['#6f8fb8','#b86f8a','#8ab86f','#b8a56f','#8f6fb8','#6fb8b0','#c77f52'];
 const CAM = 220, BH = 110, BARH = CAM + BH, COR0 = 78, COR1 = 138, CTR0 = BARH + 96, CTR1 = CTR0 + 46, FL = CTR1 + 64, KEGCAP = 7, TURNO = 180, FONT = '"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 
@@ -325,7 +326,7 @@ function finish(fired){
   const hs = loadHS(), best = Math.max(hs.length ? hs[0].t : 0, fired ? 0 : tips);
   pending = !fired && tips > 0 && (hs.length < 5 || tips > hs[hs.length - 1].t) ? {t:tips, p:served} : null;
   $('hsForm').hidden = !pending;
-  if (pending){ let last = ''; try { last = localStorage.getItem('tractorBarraName') || ''; } catch (_) {} $('hsName').value = last; }
+  if (pending){ let last = ''; try { last = localStorage.getItem('tractorBarraName') || ''; } catch (_) {} $('hsName').value = last || pName(); }
   renderHS(-1);
   $('oTitle').textContent = fired ? 'Te mandaron a lavar copas' : 'Turno terminado';
   $('oSub').textContent = fired ? 'Llegaste a 100 de daños antes de que cierre el bar.'
@@ -494,7 +495,7 @@ function update(dt){
         const h = hands.splice(i, 1)[0];
         const tip = Math.round((200 + 300 * (c.pat / c.patMax)) * (h.level >= .85 ? 1 : .6) / 10) * 10;
         tips += tip; served++; done++;
-        if (served % 7 === 0 && dmg < 15){ bossMsg = pick(BOSS_SAYS[0]); bossT = 2.6; bossGood = true; }
+        if (served % 7 === 0 && dmg < 15){ bossMsg = pick(BOSS_SAYS[0]).replace('{n}', pName()); bossT = 2.6; bossGood = true; }
         c.state = 'drink'; c.t = 5; c.level = h.level; talk(c, pick(THANKS));
         float(c.x, c.y - 70, '+$' + tip, '#9be28f');
       }
@@ -1199,7 +1200,7 @@ function drawBoss(st, steam){
 function hud(){
   const bd = Math.min(100, Math.floor(dmg)), st = state === 'menu' ? 0 : bd < 15 ? 0 : bd < 35 ? 1 : bd < 55 ? 2 : bd < 78 ? 3 : 4, bl = st === 4 ? Math.floor(performance.now() / 250) & 1 : 0;
   if (st !== bossStage || bl !== bossBlink){
-    if (st > bossStage && bossStage >= 0 && state === 'play'){ bossMsg = pick(BOSS_SAYS[st]); bossT = 2.8; bossGood = false; sfx('boss'); }
+    if (st > bossStage && bossStage >= 0 && state === 'play'){ bossMsg = pick(BOSS_SAYS[st]).replace('{n}', pName()); bossT = 2.8; bossGood = false; sfx('boss'); }
     bossStage = st; bossBlink = bl; drawBoss(st, bl);
   }
   if (bd > bossDmg && state === 'play'){ const be = $('boss'); be.classList.remove('hit'); void be.offsetWidth; be.classList.add('hit'); }
