@@ -62,6 +62,12 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 @media (max-width:480px){#hud{gap:9px;padding:0 10px}#snd{width:34px;height:34px}}
 #snd{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid #2f3438;background:#15181b;color:var(--amber);font-size:18px;line-height:1;cursor:pointer}
 #snd.off{color:#6b6f75}
+#mic{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid #2f3438;background:#15181b;color:#6b6f75;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#mic[hidden]{display:none}
+#mic[aria-pressed="true"]{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+#mic[aria-pressed="true"] .slash{display:none}
+#mic.busy{opacity:.5}
+@media (max-width:420px){#hud{gap:8px;padding:0 10px}}
 #snd{font-family:var(--body);font-weight:700;font-size:15px}
 #sndOpt{display:flex;align-items:center;gap:6px}
 #sndOpt span{font-size:16px;opacity:.65;margin:0 2px}
@@ -103,6 +109,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
   <div class="stat"><small>Reloj</small><b id="hTime">3:00</b></div>
   <div class="stat"><small>Propinas</small><b id="hTips">$0</b></div>
   <span class="grow"></span>
+  <button id="mic" type="button" hidden aria-pressed="false" aria-label="Activar voz" title="Voz"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg></button>
   <button id="snd" aria-label="Sonido: música y efectos">♪</button>
   <div id="dmgWrap"><div class="stat"><small>Daños <span id="hDmg">0</span>/100</small><div id="dmgBar"><div id="dmgFill"></div></div></div><canvas id="boss" width="24" height="24" role="img" aria-label="Humor del jefe"></canvas></div>
 </div>
@@ -1427,7 +1434,7 @@ function mpStatus(t){ $('mpBox').hidden = false; $('mpStatus').textContent = t; 
 function renderLobby(L){
   const ul = $('mpList'); ul.textContent = '';
   L.forEach((x, i) => { const li = document.createElement('li'); const d = document.createElement('i'); d.style.background = CAPS[i % CAPS.length]; li.appendChild(d);
-    li.appendChild(document.createTextNode((x.n || (CHN[x.ch] || 'Tino')) + (x.id === net.myId || (net.mode === 'host' && i === 0) ? ' (vos)' : i === 0 ? ' (anfitrión)' : ''))); ul.appendChild(li); });
+    li.appendChild(document.createTextNode((x.n || (CHN[x.ch] || 'Tino')) + (x.id === net.myId || (net.mode === 'host' && i === 0) ? ' (vos)' : i === 0 ? ' (anfitrión)' : '') + (x.v ? ' 🎤' : ''))); ul.appendChild(li); });
   if (net.mode === 'host' && L.length < 4){
     const li = document.createElement('li'); li.className = 'wait'; li.appendChild(document.createElement('i'));
     li.appendChild(document.createTextNode('Esperando jugador ' + (L.length + 1) + '…')); ul.appendChild(li);
@@ -1439,8 +1446,57 @@ function renderLobby(L){
   if (net.mode === 'host' && state !== 'play') $('go').textContent = L.length > 1 ? 'Empezar turno · ' + L.length + ' jugadores' : 'Empezar turno';
 }
 function castAll(msg){ for (const q of players) if (q.conn && q.conn.open){ try { q.conn.send(msg); } catch (e) {} } }
-function lobby(){ const L = players.map(x => ({id:x.id, n:x.name, ch:x.ch})); castAll({t:'lobby', L}); renderLobby(L); if (state !== 'play') renderHS(-1); }
+function lobby(){ const L = players.map((x, i) => ({id:x.id, n:x.name, ch:x.ch, v:(i === 0 ? !!voice.stream : !!x.voice) ? 1 : 0, pid:i === 0 ? ROOM + net.code : (x.conn && x.conn.peer) || ''})); voiceSync(L); castAll({t:'lobby', L}); renderLobby(L); if (state !== 'play') renderHS(-1); }
 function startMsg(){ return {t:'start', w:world}; }
+
+/* --- voz: cada jugador con el micrófono activado se conecta directo con los demás que también lo tienen --- */
+const voice = {stream:null, calls:new Map(), last:[]};
+function voiceUI(){ const on = !!voice.stream, b = $('mic'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); const t = on ? 'Desactivar voz' : 'Activar voz'; b.setAttribute('aria-label', t); b.title = t; }
+function voiceTell(){
+  if (net.mode === 'host') lobby();
+  else if (net.mode === 'guest' && net.conn && net.conn.open){ try { net.conn.send({t:'v', on:voice.stream ? 1 : 0}); } catch (e) {} }
+}
+function voiceDrop(pid){ const c = voice.calls.get(pid); if (!c) return; voice.calls.delete(pid); try { c.call.close(); } catch (e) {} if (c.el){ try { c.el.pause(); c.el.srcObject = null; c.el.remove(); } catch (e) {} } }
+function voiceWire(call){
+  const pid = call.peer; voiceDrop(pid);
+  const rec = {call, el:null}; voice.calls.set(pid, rec);
+  call.on('stream', st => {
+    if (voice.calls.get(pid) !== rec) return;
+    if (!rec.el){ rec.el = document.createElement('audio'); rec.el.autoplay = true; rec.el.playsInline = true; rec.el.style.display = 'none'; document.body.appendChild(rec.el); }
+    rec.el.srcObject = st; const pr = rec.el.play(); if (pr && pr.catch) pr.catch(() => {});
+  });
+  const gone = () => { if (voice.calls.get(pid) === rec) voiceDrop(pid); };
+  call.on('close', gone); call.on('error', gone);
+}
+function voiceAnswer(call){
+  if (!voice.stream || !voice.last.some(x => x.pid === call.peer)){ try { call.close(); } catch (e) {} return; }
+  try { call.answer(voice.stream); voiceWire(call); } catch (e) {}
+}
+function voiceSync(L){
+  voice.last = L || [];
+  const mine = net.peer && net.peer.id, want = new Set();
+  if (voice.stream && mine) for (const x of voice.last) if (x.v && x.pid && x.pid !== mine) want.add(x.pid);
+  for (const pid of Array.from(voice.calls.keys())) if (!want.has(pid)) voiceDrop(pid);
+  for (const pid of want) if (!voice.calls.has(pid) && mine < pid){ try { const c = net.peer.call(pid, voice.stream); if (c) voiceWire(c); } catch (e) {} }
+}
+function voiceOff(){
+  if (voice.stream){ for (const t of voice.stream.getTracks()){ try { t.stop(); } catch (e) {} } voice.stream = null; }
+  for (const pid of Array.from(voice.calls.keys())) voiceDrop(pid);
+  voiceUI();
+}
+function voiceNote(t){ if (state === 'play'){ bannerMsg = t; bannerT = 2.6; } else mpStatus(t); }
+$('mic').addEventListener('click', () => {
+  const b = $('mic');
+  if (voice.stream){ voiceOff(); voiceTell(); return; }
+  if (b.classList.contains('busy')) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ voiceNote('Este navegador no permite usar el micrófono'); return; }
+  b.classList.add('busy');
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false}).then(st => {
+    b.classList.remove('busy');
+    if (net.mode === 'solo'){ for (const t of st.getTracks()) t.stop(); return; }
+    voice.stream = st; voiceUI(); voiceTell(); voiceSync(voice.last); voiceNote('Voz activada');
+  }).catch(() => { b.classList.remove('busy'); voiceNote('No se pudo usar el micrófono. Revisá el permiso.'); });
+});
 
 /* --- anfitrión --- */
 function hostRoom(){
@@ -1456,6 +1512,7 @@ function hostRoom(){
       $('mpUrl').value = u.toString(); $('mpLink').hidden = false; $('mpShare').hidden = !navigator.share;
       mpStatus('Sala ' + net.code + ' · pasá el enlace, entran hasta 4'); lobby();
     });
+    peer.on('call', voiceAnswer); $('mic').hidden = false;
     peer.on('connection', conn => {
       conn.on('data', d => hostData(conn, d));
       conn.on('close', () => dropConn(conn)); conn.on('error', () => dropConn(conn));
@@ -1473,10 +1530,11 @@ function hostData(conn, d){
   let q = players.find(x => x.conn === conn);
   if (q) q.rx = performance.now();
   if (d.t === 'bye'){ dropConn(conn); return; }
+  if (d.t === 'v' && q){ q.voice = !!d.on; lobby(); return; }
   if (d.t === 'hi'){
     if (!q){
       if (players.length >= 4){ try { conn.send({t:'full'}); } catch (e) {} return; }
-      q = mkPlayer(net.nextId++, d.ch, cleanN(d.n)); q.conn = conn; q.rx = performance.now(); q.x = W / 2; q.y = BARH + 48; players.push(q);
+      q = mkPlayer(net.nextId++, d.ch, cleanN(d.n)); q.voice = !!d.v; q.conn = conn; q.rx = performance.now(); q.x = W / 2; q.y = BARH + 48; players.push(q);
       try { conn.send({t:'you', id:q.id}); } catch (e) {}
       lobby();
       if (state === 'play'){ try { conn.send(startMsg()); } catch (e) {} }
@@ -1520,17 +1578,18 @@ function snapshot(){
 }
 
 /* --- invitado --- */
-function sendHi(){ if (net.conn && net.conn.open){ try { net.conn.send({t:'hi', n:myName(), ch:pChar}); } catch (e) {} } }
+function sendHi(){ if (net.conn && net.conn.open){ try { net.conn.send({t:'hi', n:myName(), ch:pChar, v:voice.stream ? 1 : 0}); } catch (e) {} } }
 function joinRoom(code){
   net.code = code; mpStatus('Entrando a la sala ' + code + '...'); $('mpBtn').hidden = true;
   loadPeer(() => {
     let peer;
     try { peer = net.peer = new Peer(peerOpts()); } catch (e){ mpStatus('Este navegador no permite el multijugador.'); $('mpBtn').hidden = false; return; }
-    const fail = net.fail = t => { if (net.mode === 'solo') return; if (net.mode === 'guest' && state === 'play') guestOver(null, t); try { peer.destroy(); } catch (e) {} net.mode = 'solo'; net.conn = null; $('go').hidden = false; $('go').textContent = 'Jugar solo'; mpStatus(t); };
+    const fail = net.fail = t => { if (net.mode === 'solo') return; voiceOff(); $('mic').hidden = true; if (net.mode === 'guest' && state === 'play') guestOver(null, t); try { peer.destroy(); } catch (e) {} net.mode = 'solo'; net.conn = null; $('go').hidden = false; $('go').textContent = 'Jugar solo'; mpStatus(t); };
+    peer.on('call', voiceAnswer);
     const timer = setTimeout(() => { if (net.mode !== 'guest') fail('No se pudo entrar a la sala ' + code + '. Puede que ya esté cerrada, o que esta conexión no permita jugar en línea.'); }, 15000);
     peer.on('open', () => {
       const conn = net.conn = peer.connect(ROOM + code, {reliable:true});
-      conn.on('open', () => { clearTimeout(timer); net.mode = 'guest'; net.rx = performance.now(); net.lastK = 0; $('go').hidden = true; mpStatus('Sala ' + code + ' · esperando al anfitrión'); sendHi(); });
+      conn.on('open', () => { clearTimeout(timer); $('mic').hidden = false; net.mode = 'guest'; net.rx = performance.now(); net.lastK = 0; $('go').hidden = true; mpStatus('Sala ' + code + ' · esperando al anfitrión'); sendHi(); });
       conn.on('data', guestData);
       conn.on('close', () => { clearTimeout(timer); fail('Se cortó la conexión con el anfitrión.'); });
       conn.on('error', () => { clearTimeout(timer); fail('Se cortó la conexión con el anfitrión.'); });
@@ -1543,7 +1602,7 @@ function guestData(d){
   net.rx = performance.now(); net.lag = false;
   if (d.t === 'bye'){ if (net.fail) net.fail('El anfitrión cerró la sala.'); return; }
   if (d.t === 'you') net.myId = d.id;
-  else if (d.t === 'lobby' && Array.isArray(d.L)){ if (state !== 'play') renderLobby(d.L); }
+  else if (d.t === 'lobby' && Array.isArray(d.L)){ voiceSync(d.L); if (state !== 'play') renderLobby(d.L); }
   else if (d.t === 'full') mpStatus('La sala ya tiene cuatro jugadores.');
   else if (d.t === 'start' && d.w){
     endAttract(); $('medals').hidden = true;
