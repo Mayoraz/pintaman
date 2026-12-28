@@ -8,7 +8,7 @@ const PREFIX = 's/';
 const KEEP = 200;        // puntajes que se conservan guardados
 const TOP = 10;          // puntajes que se devuelven al juego
 const MAX_TIP = 500;     // propina máxima por pinta en el juego
-const MAX_PINTS = 150;   // tope holgado de pintas en un turno de tres minutos
+const MAX_PINTS = 600;   // tope holgado de pintas en un turno de supervivencia
 
 let access = process.env.BLOB_ACCESS || null;   // 'public' o 'private', según cómo se creó el almacenamiento
 

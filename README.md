@@ -1,6 +1,6 @@
 # Pinta Guys
 
-Juego de navegador de Cerveza Träctor: un turno de tres minutos atendiendo el bar.
+Juego de navegador de Cerveza Träctor: atender el bar hasta que el jefe te eche.
 
 - `index.html`: el juego completo, sin paso de compilación.
 - `api/scores.js`: función de Vercel que guarda y devuelve el ranking compartido.
