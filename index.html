@@ -112,6 +112,9 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #stBody dd{text-align:right;font-weight:700}
 #stBody p{margin:0;font-size:14px;opacity:.7}
 #fs[hidden]{display:none}
+#fsTip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;border:2px dashed var(--amber);background:rgba(245,200,0,.1);color:var(--amber);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#fsTip[hidden]{display:none}
+#fsTip svg{flex:none}
 #fsNote{margin:6px 0 0;font-size:13px;opacity:.7}
 #fsNote[hidden]{display:none}
 #dmgBar{height:10px;background:#000;border-radius:5px;overflow:hidden;margin-top:3px}
@@ -241,6 +244,7 @@ body.attract #act,body.splash #act{display:none}
     <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden aria-label="Compartir enlace" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><ul id="mpList"></ul></div>
     <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Tino</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Tina</button><button type="button" data-c="5" aria-pressed="false"><canvas width="16" height="24"></canvas>Rulo</button><button type="button" data-c="6" aria-pressed="false"><canvas width="16" height="24"></canvas>Colo</button></div>
     <div class="optRow"><div id="sndOpt" role="group" aria-label="Sonido"><span aria-hidden="true">♪</span><button type="button" data-m="0" aria-pressed="true">Todo</button><button type="button" data-m="1" aria-pressed="false">Efectos</button><button type="button" data-m="2" aria-pressed="false">Silencio</button></div><button id="stBtn" type="button" aria-label="Estadísticas" title="Estadísticas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6"/><path d="M12 20V5"/><path d="M19 20v-10"/></svg></button><button id="fs" type="button" hidden aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button></div>
+    <button id="fsTip" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>Mejor en pantalla completa: tocá acá</button>
     <p id="fsNote" hidden>Este navegador no dejó pasar a pantalla completa.</p>
     <div id="hs"></div>
     <p class="proto">TRÄCTOR GAMES · #momentostractor</p>
@@ -1830,9 +1834,10 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 {
   const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen;
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const upd = () => { const on = !!isFs(), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; $('fs').setAttribute('aria-label', t); $('fs').title = t; $('fs').setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  const upd = () => { const on = !!isFs(), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; $('fs').setAttribute('aria-label', t); $('fs').title = t; $('fs').setAttribute('aria-pressed', on ? 'true' : 'false'); $('fsTip').hidden = on; };
   if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){
-    $('fs').hidden = false;
+    $('fs').hidden = false; $('fsTip').hidden = false;
+    $('fsTip').addEventListener('click', () => $('fs').click());
     $('fs').addEventListener('click', () => {
       $('fsNote').hidden = true;
       try {
