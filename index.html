@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #mpLink{display:flex;gap:6px;margin:0 0 8px}
 #mpUrl{flex:1;min-width:0;padding:9px;border-radius:8px;border:2px solid #2f3438;background:#15181b;color:var(--cream);font:inherit;font-size:13px;user-select:text;-webkit-user-select:text}
 #mpLink button{padding:0 12px;border-radius:8px;border:2px solid var(--ink);background:var(--cream);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+#mpShare{display:flex;align-items:center;justify-content:center;min-width:44px}
 #mpList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:15px}
 #mpList li{display:flex;align-items:center;gap:8px}
 #mpList i{width:12px;height:12px;border-radius:50%;flex:none}
@@ -153,7 +154,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
     <p id="fsNote" hidden>Este navegador no dejó pasar a pantalla completa.</p>
     <button id="go">Empezar turno</button>
     <button id="mpBtn" type="button">Jugar con amigos</button>
-    <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden>Enviar</button></div><ul id="mpList"></ul></div>
+    <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden aria-label="Compartir enlace" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><ul id="mpList"></ul></div>
     <p class="proto">#momentostractor</p>
   </div>
 </div>
