@@ -63,8 +63,8 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #mpList li.wait i{background:var(--amber);box-shadow:0 0 0 0 rgba(245,200,0,.7);animation:led 1.2s ease-out infinite}
 @keyframes led{0%{opacity:1;box-shadow:0 0 0 0 rgba(245,200,0,.7)}70%{opacity:.35;box-shadow:0 0 0 7px rgba(245,200,0,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(245,200,0,0)}}
 @media (prefers-reduced-motion:reduce){#mpList li.wait i{animation:none}}
-#charOpt{display:flex;gap:8px;margin:12px 0 8px}
-#charOpt button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px;border-radius:10px;border:2px solid #2f3438;background:#0d0f11;color:var(--cream);font-family:var(--display);font-size:20px;letter-spacing:1px;cursor:pointer}
+#charOpt{display:flex;gap:5px;margin:12px 0 8px}
+#charOpt button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:3px 2px;border-radius:10px;border:2px solid #2f3438;background:#0d0f11;color:var(--cream);font-family:var(--display);font-size:18px;letter-spacing:1px;cursor:pointer}
 #charOpt button[aria-pressed="true"]{border-color:var(--amber);background:#2a2610;color:var(--amber)}
 #charOpt canvas{width:24px;height:36px;image-rendering:pixelated}
 .optRow{display:flex;gap:8px;align-items:stretch}
@@ -178,7 +178,7 @@ body.attract #attract{display:flex}
     <button id="go">1 jugador</button>
     <button id="mpBtn" type="button">2 a 4 jugadores</button>
     <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden aria-label="Compartir enlace" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><ul id="mpList"></ul></div>
-    <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Tino</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Tina</button></div>
+    <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Tino</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Tina</button><button type="button" data-c="5" aria-pressed="false"><canvas width="16" height="24"></canvas>Rulo</button><button type="button" data-c="6" aria-pressed="false"><canvas width="16" height="24"></canvas>Colo</button></div>
     <div class="optRow"><div id="sndOpt" role="group" aria-label="Sonido"><span aria-hidden="true">♪</span><button type="button" data-m="0" aria-pressed="true">Todo</button><button type="button" data-m="1" aria-pressed="false">Efectos</button><button type="button" data-m="2" aria-pressed="false">Silencio</button></div><button id="fs" type="button" hidden aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button></div>
     <p id="fsNote" hidden>Este navegador no dejó pasar a pantalla completa.</p>
     <div id="hs"></div>
@@ -225,7 +225,8 @@ const pick = a => {
   return a[i];
 };
 function emote(c, e, delay){ c.emoQ = {e, d:delay || 0}; }
-const pName = () => p && p.ch === 4 ? 'Tina' : 'Tino';
+const CHN = {3:'Tino', 4:'Tina', 5:'Rulo', 6:'Colo'}, okCh = c => CHN[c] ? +c : 3;
+const pName = () => CHN[p && p.ch] || 'Tino';
 function talk(c, txt, hot){ txt = txt.replace('{n}', pName()); c.say = txt; c.sayT = 2.6; c.hot = !!hot; }
 const SHIRTS = ['#6f8fb8','#b86f8a','#8ab86f','#b8a56f','#8f6fb8','#6fb8b0','#c77f52'];
 const CAM = 220, BH = 110, BARH = CAM + BH, COR0 = 78, COR1 = 138, CTR0 = BARH + 96, CTR1 = CTR0 + 46, FL = CTR1 + 64, KEGCAP = 7, TURNO = 180, FONT = '"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
@@ -236,7 +237,7 @@ let stations = [], tables = [], stools = [], gapW = 110, sw = 100, door = {x:0, 
 /* jugadores: en solitario hay uno; en multijugador, hasta cuatro. Las variables p, hands, carry, pour,
    invuln, target y say* son siempre las del jugador "en uso": use() las carga y stow() las guarda. */
 const CAPS = ['#F5C800', '#2fd0c0', '#ff7ab0', '#b9a2ff'];
-function mkPlayer(id, ch, name){ return {id, x:0, y:0, r:22, fx:0, fy:1, hands:[], carry:null, pour:null, invuln:0, target:null, sayMsg:'', sayT:0, ch:ch === 4 ? 4 : 3, name:name || '', inp:{ix:0, iy:0, held:false, pc:0}, pc:0}; }
+function mkPlayer(id, ch, name){ return {id, x:0, y:0, r:22, fx:0, fy:1, hands:[], carry:null, pour:null, invuln:0, target:null, sayMsg:'', sayT:0, ch:okCh(ch), name:name || '', inp:{ix:0, iy:0, held:false, pc:0}, pc:0}; }
 let players = [mkPlayer(0, 3, '')], me = 0, custId = 0;
 let p = players[0];
 function use(pl){ p = pl; hands = pl.hands; carry = pl.carry; pour = pl.pour; invuln = pl.invuln; target = pl.target; sayMsg = pl.sayMsg; sayT = pl.sayT; }
@@ -797,8 +798,25 @@ function mkSprite(shirt, skin, hair, dir, frame, sit, apron, style, beard){
   else if (dir === 'E'){ P(10, 6, 1, 2, eye); P(12, 6, 1, 2, skin); if (beard) P(8, 8, 4, 2, hair); }
   else if (dir === 'W'){ P(5, 6, 1, 2, eye); P(3, 6, 1, 2, skin); if (beard) P(4, 8, 4, 2, hair); }
   /* pelo según el corte */
-  if (style === 4){
-    const hc = '#7a4a26', hl = '#9c6535';
+  if (style === 5){
+    /* Rulo: una mata de rulos con vincha del color del jugador */
+    const hc = '#3a2416', hl = '#6b4526', hd = '#22140c';
+    if (dir === 'N'){ P(3, 0, 10, 2, hc); P(2, 1, 12, 8, hc); P(1, 3, 1, 4, hc); P(14, 3, 1, 4, hc); P(3, 9, 10, 1, hc); P(3, 4, 10, 1, hair);
+      P(4, 1, 1, 1, hl); P(8, 0, 1, 1, hl); P(11, 2, 1, 1, hl); P(3, 6, 1, 1, hl); P(7, 6, 1, 1, hl); P(11, 7, 1, 1, hl); P(5, 2, 1, 1, hd); P(9, 2, 1, 1, hd); P(5, 7, 1, 1, hd); P(9, 8, 1, 1, hd); P(13, 5, 1, 1, hd); }
+    else if (dir === 'S'){ P(3, 0, 10, 2, hc); P(2, 1, 12, 3, hc); P(1, 3, 1, 4, hc); P(14, 3, 1, 4, hc); P(2, 4, 2, 5, hc); P(12, 4, 2, 5, hc); P(4, 4, 8, 1, hair);
+      P(4, 1, 1, 1, hl); P(8, 0, 1, 1, hl); P(11, 2, 1, 1, hl); P(2, 6, 1, 1, hl); P(13, 5, 1, 1, hl); P(6, 2, 1, 1, hd); P(10, 1, 1, 1, hd); P(3, 7, 1, 1, hd); P(12, 7, 1, 1, hd); }
+    else if (dir === 'E'){ P(3, 0, 10, 2, hc); P(2, 1, 11, 3, hc); P(1, 3, 1, 4, hc); P(2, 4, 5, 5, hc); P(3, 9, 3, 1, hc); P(7, 4, 6, 1, hair);
+      P(4, 1, 1, 1, hl); P(8, 0, 1, 1, hl); P(3, 6, 1, 1, hl); P(5, 7, 1, 1, hl); P(6, 2, 1, 1, hd); P(10, 2, 1, 1, hd); P(4, 5, 1, 1, hd); }
+    else { P(3, 0, 10, 2, hc); P(3, 1, 11, 3, hc); P(14, 3, 1, 4, hc); P(9, 4, 5, 5, hc); P(10, 9, 3, 1, hc); P(3, 4, 6, 1, hair);
+      P(11, 1, 1, 1, hl); P(7, 0, 1, 1, hl); P(12, 6, 1, 1, hl); P(10, 7, 1, 1, hl); P(9, 2, 1, 1, hd); P(5, 2, 1, 1, hd); P(11, 5, 1, 1, hd); }
+  } else if (style === 4 || style === 6){
+    const red = style === 6, hc = red ? '#c2441c' : '#7a4a26', hl = red ? '#ec7a3c' : '#9c6535';
+    if (red){ /* Colo: colorada, con dos colitas */
+      if (dir === 'S'){ P(2, 8, 2, 6, hc); P(12, 8, 2, 6, hc); P(2, 10, 1, 1, hl); P(13, 9, 1, 1, hl); P(2, 14, 2, 1, hair); P(12, 14, 2, 1, hair); P(5, 8, 1, 1, '#d98a6a'); P(10, 8, 1, 1, '#d98a6a'); }
+      else if (dir === 'N'){ P(2, 8, 2, 6, hc); P(12, 8, 2, 6, hc); P(2, 14, 2, 1, hair); P(12, 14, 2, 1, hair); }
+      else if (dir === 'E'){ P(2, 8, 2, 6, hc); P(2, 14, 2, 1, hair); }
+      else { P(12, 8, 2, 6, hc); P(12, 14, 2, 1, hair); }
+    }
     if (dir === 'N'){ P(4, 4, 8, 8, hc); P(3, 4, 1, 8, hc); P(12, 4, 1, 8, hc); P(6, 5, 1, 6, hl); P(4, 0, 8, 4, hair); P(5, 0, 3, 1, h2); }
     else { P(4, 0, 8, 3, hair); P(5, 0, 3, 1, h2);
       if (dir === 'S'){ P(3, 3, 10, 1, h3); P(3, 4, 1, 8, hc); P(12, 4, 1, 8, hc); P(4, 4, 1, 7, hc); P(11, 4, 1, 7, hc); P(4, 5, 1, 3, hl); }
@@ -1217,7 +1235,7 @@ function overlay(now){
   /* nombres de los compañeros */
   if (players.length > 1) players.forEach((q, qi) => {
     if (qi === me) return;
-    const a = scr(q.x, q.y, 74); pill(q.name || (q.ch === 4 ? 'Tina' : 'Tino'), a[0], a[1], Math.max(11, ss - 2), CAPS[qi % CAPS.length], '#0d0f11', true);
+    const a = scr(q.x, q.y, 74); pill(q.name || CHN[q.ch], a[0], a[1], Math.max(11, ss - 2), CAPS[qi % CAPS.length], '#0d0f11', true);
   });
 
   /* caras de humor: de a pocas y por turnos */
@@ -1338,7 +1356,7 @@ function hud(){
 const net = {mode:'solo', rx:0, lag:false, peer:null, conn:null, code:'', seq:0, lastK:0, sendT:0, evq:[], inSim:false, myId:-1, nextId:1, sentPc:0, sentH:false};
 const ROOM = 'turno-de-barra-';
 const cleanN = n => Array.from(String(n == null ? '' : n).replace(/[^\p{L}\p{N} ._\-!]/gu, '').trim()).slice(0, 10).join('');
-function myName(){ let n = ''; try { n = localStorage.getItem('tractorBarraName') || ''; } catch (e) {} return cleanN(n) || (pChar === 4 ? 'Tina' : 'Tino'); }
+function myName(){ let n = ''; try { n = localStorage.getItem('tractorBarraName') || ''; } catch (e) {} return cleanN(n) || CHN[pChar]; }
 function mkCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
 function peerOpts(){
   const q = new URLSearchParams(location.search).get('peer');   // servidor de salas alternativo, para pruebas
@@ -1355,12 +1373,12 @@ function mpStatus(t){ $('mpBox').hidden = false; $('mpStatus').textContent = t; 
 function renderLobby(L){
   const ul = $('mpList'); ul.textContent = '';
   L.forEach((x, i) => { const li = document.createElement('li'); const d = document.createElement('i'); d.style.background = CAPS[i % CAPS.length]; li.appendChild(d);
-    li.appendChild(document.createTextNode((x.n || (x.ch === 4 ? 'Tina' : 'Tino')) + (x.id === net.myId || (net.mode === 'host' && i === 0) ? ' (vos)' : i === 0 ? ' (anfitrión)' : ''))); ul.appendChild(li); });
+    li.appendChild(document.createTextNode((x.n || (CHN[x.ch] || 'Tino')) + (x.id === net.myId || (net.mode === 'host' && i === 0) ? ' (vos)' : i === 0 ? ' (anfitrión)' : ''))); ul.appendChild(li); });
   if (net.mode === 'host' && L.length < 4){
     const li = document.createElement('li'); li.className = 'wait'; li.appendChild(document.createElement('i'));
     li.appendChild(document.createTextNode('Esperando jugador ' + (L.length + 1) + '…')); ul.appendChild(li);
   }
-  if (net.mode === 'host' && L.length > (net.seen || 1)){ const x = L[L.length - 1]; mpStatus('¡' + (x.n || (x.ch === 4 ? 'Tina' : 'Tino')) + ' entró a la sala ' + net.code + '!'); sfx('ok'); }
+  if (net.mode === 'host' && L.length > (net.seen || 1)){ const x = L[L.length - 1]; mpStatus('¡' + (x.n || (CHN[x.ch] || 'Tino')) + ' entró a la sala ' + net.code + '!'); sfx('ok'); }
   else if (net.mode === 'host' && L.length < (net.seen || 1)) mpStatus('Sala ' + net.code + ' · pasá el enlace, entran hasta 4');
   net.seen = L.length;
   if (net.mode === 'guest' && state !== 'play') renderHS(-1);
@@ -1408,7 +1426,7 @@ function hostData(conn, d){
       try { conn.send({t:'you', id:q.id}); } catch (e) {}
       lobby();
       if (state === 'play'){ try { conn.send(startMsg()); } catch (e) {} }
-    } else { const ch = d.ch === 4 ? 4 : 3, nm = cleanN(d.n); if (ch !== q.ch || nm !== q.name){ q.ch = ch; q.name = nm; lobby(); } }
+    } else { const ch = okCh(d.ch), nm = cleanN(d.n); if (ch !== q.ch || nm !== q.name){ q.ch = ch; q.name = nm; lobby(); } }
   } else if (d.t === 'in' && q){
     const c = v => Math.max(-1, Math.min(1, +v || 0));
     q.inp.ix = c(d.x); q.inp.iy = c(d.y); q.inp.held = !!d.h; q.inp.pc = d.c | 0;
@@ -1497,7 +1515,7 @@ function applySnap(d){
     q.invuln = r[5]; q.carry = r[6] >= 0 ? {beer:BEERS[r[6]]} : null;
     q.pour = r[7] && stations[r[7][0]] ? {s:stations[r[7][0]], level:r[7][1], over:r[7][2], n:r[7][3]} : null;
     q.hands = (r[8] || []).map(h => ({beer:BEERS[h[0]] || BEERS[0], level:h[1]}));
-    q.sayMsg = String(r[9] || ''); q.sayT = r[10]; q.ch = r[11] === 4 ? 4 : 3; q.name = cleanN(r[12]);
+    q.sayMsg = String(r[9] || ''); q.sayT = r[10]; q.ch = okCh(r[11]); q.name = cleanN(r[12]);
     return q;
   });
   me = Math.max(0, players.findIndex(q => q.id === net.myId));
@@ -1599,7 +1617,7 @@ $('go').addEventListener('click', () => { startMusic(); if (net.mode === 'guest'
 
 /* elección de personaje: chico (3) o chica (4) */
 function setChar(c){
-  pChar = c === 4 ? 4 : 3;
+  pChar = okCh(c);
   document.querySelectorAll('#charOpt button').forEach(b => {
     const k = +b.dataset.c; b.setAttribute('aria-pressed', String(k === pChar));
     const x = b.querySelector('canvas').getContext('2d'); x.clearRect(0, 0, 16, 24); x.drawImage(sprite('#1d2026', '#e9c29c', '#F5C800', 'S', 0, false, true, k, false), 0, 0);
@@ -1617,7 +1635,7 @@ function attractFill(){
     skin:SKINS[Math.floor(Math.random() * SKINS.length)], hair:HAIRS[Math.floor(Math.random() * HAIRS.length)], style:Math.floor(Math.random() * 3), beard:Math.random() < .25, col:SHIRTS[Math.floor(Math.random() * SHIRTS.length)], say:'', sayT:0, emo:'', emoT:0, fun:false}); };
   tables.forEach((t, k) => { t.n = k % 3 === 1 ? 2 : 3; for (let i = 0; i < t.n; i++) mk(t, i); });
   stools.forEach(t => { t.n = 1; mk(t, 0); });
-  const a = mkPlayer(90, pChar, ''), b = mkPlayer(91, pChar === 4 ? 3 : 4, '');
+  const a = mkPlayer(90, pChar, ''), b = mkPlayer(91, [3, 4, 5, 6].filter(k => k !== pChar)[Math.floor(Math.random() * 3)], '');
   a.x = W * .45; a.y = BARH + 44; b.x = W * .7; b.y = BARH + 52; a.job = 'salon'; b.job = 'barra'; a.path = []; b.path = []; a.wait = .6; b.wait = 1.4;
   demo = [a, b];
 }
