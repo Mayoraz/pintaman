@@ -1,4 +1,4 @@
-# Turno de barra
+# Pinta Guys
 
 Juego de navegador de Cerveza Träctor: un turno de tres minutos atendiendo el bar.
 
