@@ -114,6 +114,12 @@ body.over #ov:not(.hide) #card{animation:cardIn .45s cubic-bezier(.2,1.2,.4,1) b
 .optRow #sndOpt{flex:1;margin:0;min-width:0}
 #fs{flex:none;display:flex;align-items:center;justify-content:center;width:44px;border-radius:8px;border:2px solid #2f3438;background:#0d0f11;color:var(--cream);cursor:pointer}
 #fs[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+#endBtns{display:none;gap:8px;margin:2px 0 0}
+#card.res #endBtns{display:flex}
+#endBtns button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:10px;font-family:var(--display);font-size:24px;letter-spacing:1px;cursor:pointer}
+#shareBtn{border:2px solid var(--amber);background:transparent;color:var(--amber)}
+#againBtn{border:2px solid var(--amber);background:var(--amber);color:var(--ink);box-shadow:0 5px 0 #8f7400}
+#card.res #go,#card.res #mpBtn,#card.res #mpBox,#card.res #charOpt,#card.res .optRow,#card.res #fsTip,#card.res #fsNote,#card.res .proto,#card.res:not(.saved) #hs{display:none!important}
 #stBtn{flex:none;display:flex;align-items:center;justify-content:center;width:44px;border-radius:8px;border:2px solid #2f3438;background:#0d0f11;color:var(--cream);cursor:pointer}
 #stats{position:fixed;inset:0;z-index:12;display:flex;padding:14px;background:rgba(12,9,7,.78);overflow:auto}
 #stats[hidden]{display:none}
@@ -255,6 +261,7 @@ body.attract #act,body.splash #act{display:none}
     </div>
     <div id="medals" hidden></div>
     <form id="hsForm" hidden><label for="hsName">Tu nombre para el High Score</label><input id="hsName" maxlength="10" autocomplete="off" placeholder="¡Entraste! Tu nombre"><button id="hsSave" type="submit">Guardar</button></form>
+    <div id="endBtns"><button id="shareBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Compartir</span></button><button id="againBtn" type="button">Jugar otro</button></div>
     <button id="go">1 jugador</button>
     <button id="mpBtn" type="button">2 a 4 jugadores</button>
     <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden aria-label="Compartir enlace" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><ul id="mpList"></ul></div>
@@ -478,7 +485,7 @@ $('hsForm').addEventListener('submit', e => {
   const n = ($('hsName').value || '').trim().slice(0, 10) || 'Anónimo', me = {n, t:pending.t, p:pending.p};
   const a = loadHS(); a.push(me); a.sort((x, y) => y.t - x.t); const top = a.slice(0, 5);
   try { localStorage.setItem('tractorBarraHS', JSON.stringify(top)); localStorage.setItem('tractorBarraName', n); } catch (_) {}
-  pending = null; $('hsForm').hidden = true;
+  pending = null; $('hsForm').hidden = true; $('card').classList.add('saved');
   if (barHS === null){ $('rBest').textContent = '$' + top[0].t; hsNote = ''; renderHS(top.indexOf(me)); return; }
   hsNote = 'Guardando en el ranking del bar...'; renderHS(-1);
   fetch('/api/scores', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(me)})
@@ -552,6 +559,25 @@ $('stBtn').addEventListener('click', statsOpen);
 $('stClose').addEventListener('click', () => { $('stats').hidden = true; });
 $('stats').addEventListener('click', e => { if (e.target === $('stats')) $('stats').hidden = true; });
 
+/* después de los resultados: compartir, o pasar al menú para armar el turno que sigue */
+let lastRes = null;
+function toMenu(){
+  $('card').classList.remove('res', 'saved');
+  $('oRes').hidden = true; $('medals').hidden = true; $('hsForm').hidden = true; pending = null;
+  $('oTitle').textContent = 'Pinta Guys'; $('oSub').textContent = 'Aguantá la barra todo lo que puedas.';
+  if (net.mode === 'host') lobby(); else if (net.mode === 'solo'){ $('go').textContent = '1 jugador'; renderHS(-1); }
+  $('card').style.animation = 'none'; void $('card').offsetWidth; $('card').style.animation = '';
+}
+$('againBtn').addEventListener('click', () => { startMusic(); toMenu(); });
+$('shareBtn').addEventListener('click', () => {
+  const r = lastRes; if (!r) return;
+  const url = 'https://pintaguys.vercel.app/', many = r.np > 1;
+  const text = (many ? 'Aguantamos ' : 'Aguanté ') + mmss(r.tm) + ' en la barra de Pinta Guys' + (many ? ' entre ' + r.np : '') + ': ' + r.sv + (r.sv === 1 ? ' pinta' : ' pintas') + ' y $' + r.tp + ' de propina. ' + (many ? '¿Nos ganan?' : '¿Me ganás?');
+  const lab = $('shareBtn').querySelector('span'), flash = t => { lab.textContent = t; setTimeout(() => { lab.textContent = 'Compartir'; }, 1800); };
+  if (navigator.share){ navigator.share({title:'Pinta Guys', text, url}).catch(() => {}); return; }
+  try { navigator.clipboard.writeText(text + ' ' + url).then(() => flash('Copiado'), () => flash('No se pudo')); } catch (e){ flash('No se pudo'); }
+});
+
 /* el cierre: entre la cuenta regresiva y los resultados, el bar estalla un par de segundos */
 const BYE = ['¡Me voy!', '¡Qué descontrol!', '¡Esto es un caos!', '¿Y mi pinta?', '¡Así no se puede!', '¡Un papelón!'];
 let outroTm = 0;
@@ -611,7 +637,8 @@ function finish(fired){
   $('rTips').textContent = '$' + tips; $('rServed').textContent = served;
   $('rDmg').textContent = mmss(time); $('rBest').textContent = '$' + best;
   $('oRes').hidden = false;
-  $('go').textContent = 'Otro turno';
+  lastRes = {tm:time, sv:served, tp:tips, np:players.length};
+  $('card').classList.remove('saved'); $('card').classList.add('res');
   outroPlay(() => $('ov').classList.remove('hide'));
 }
 function banner(m){ bannerMsg = m; bannerT = 2.8; sfx('bell'); }
@@ -1861,6 +1888,8 @@ function guestOver(d, why){
   if (d && Array.isArray(d.M)){ const r = d.M.find(x => Array.isArray(x) && x[0] === net.myId); if (r) mineAdd({sv:r[2] | 0, tp:r[3] | 0, kg:r[5] | 0, b:Array.isArray(r[6]) ? r[6] : []}, +d.tm || time, d.M.length); }
   renderMedals(d && Array.isArray(d.M) ? d.M : [], net.myId);
   $('oRes').hidden = false; $('hsForm').hidden = true;
+  lastRes = {tm:d && d.tm != null ? +d.tm || 0 : time, sv:served, tp:tips, np:d && Array.isArray(d.M) ? d.M.length : players.length};
+  $('card').classList.remove('saved'); $('card').classList.add('res');
   if (why) $('ov').classList.remove('hide'); else outroPlay(() => $('ov').classList.remove('hide'));
 }
 $('mpBtn').addEventListener('click', () => { startMusic(); hostRoom(); });
@@ -1997,7 +2026,7 @@ function attractStep(dt){
 }
 function endAttract(){
   if (attractOn){ attractOn = false; demo = []; for (const t of tables) t.n = 0; for (const t of stools) t.n = 0; }
-  clearTimeout(outroTm); document.body.classList.remove('splash', 'attract', 'over', 'outro');
+  clearTimeout(outroTm); document.body.classList.remove('splash', 'attract', 'over', 'outro'); $('card').classList.remove('res', 'saved');
   for (const el of [$('gl'), cv]){ el.classList.remove('blurin'); void el.offsetWidth; el.classList.add('blurin'); }
 }
 function showMenu(){ if (!document.body.classList.contains('splash') && !document.body.classList.contains('attract')) return; document.body.classList.remove('splash', 'attract'); $('ov').classList.remove('hide'); }
