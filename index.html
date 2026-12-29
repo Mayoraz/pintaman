@@ -272,6 +272,14 @@ const BUMP = ['¡Cuidado!', '¡Epa!', '¡Ojo, che!', 'Pasá, pasá', '¡Mirá po
 const SPILL = ['¡Me ensuciaste la ropa!', '¡Tenés que tener cuidado!', '¡Cuidado!', '¡Uh, me mojaste todo!', '¡Mi remera nueva!', '¡Qué desastre, {flaco/flaca}!', '¡Me bañaste en birra!', '¡Noooo!', '¡La camisa blanca!', '¡Estoy empapado!', '¡Qué hacés, {loco/loca}!', '¡Me la debés!', '¡Olor a birra todo el día!', '¡Mirá cómo me dejaste!', '¡Y encima estaba fría!'];
 const GOL = ['¡GOOOL!', '¡Golazo!', '¡Vamos todavía!', '¡Qué golazo!', '¡Gooool, papá!', '¡Tomá!', '¡Adentro!', '¡Qué definición!'];
 const OTRA = ['¡Otra!', 'Una más y me voy', 'Servime otra', 'La última... mentira', '¡Otra ronda!', 'Repetimos', 'Dame la hermana', 'Otra y la cuenta', '¿Sale otra?', 'No me voy sin otra', '¡Marche otra!', 'La del estribo'];
+/* de a dos en la barra: lo que dice uno y lo que le contesta el otro */
+const DUO_CHISME = [['¿Sabés quién se separó?', '¡Nooo! Contame todo'], ['¿Viste con quién vino la Romi?', '¡No te puedo creer!'], ['Yo no dije nada, eh', 'Soy una tumba'], ['Me contaron algo de tu ex', '¡Hablá ya!'],
+  ['¿Te enteraste lo de la vecina?', 'Con lujo de detalles, dale'], ['No mires, pero entró el ex de Caro', '¿Dónde? ¿Dónde?'], ['Le clavó el visto tres días', '¡Qué atrevido!'], ['Subió una foto con otra', 'Mostrame YA'],
+  ['¿Y la del gimnasio?', 'Ni me hables de esa'], ['Dicen que renunció por un chat', '¡Pasame el chat!']];
+const DUO_FUTBOL = [['Vos moriste en Madrid', 'Peor es descender'], ['Tenés menos copas que un bar cerrado', 'Y vos menos hinchada que un lunes'], ['El VAR te regaló todo', 'Llorá más bajito'], ['Ustedes no existen', 'Y ustedes son amargos'],
+  ['Ese penal no fue ni de casualidad', 'Fue penal acá y en la China'], ['Decime un título de este siglo', 'Decime vos una cancha llena'], ['El domingo los bailamos', 'Soñar es gratis, pedí otra'],
+  ['Mi abuela ataja más que tu arquero', 'Tu 9 no le hace un gol al arcoíris'], ['Hijos nuestros', 'Mirá la tabla, papá'], ['Con ese técnico no ganan más', 'Con ese arquero, menos']];
+const DUO_MIXTO = [['¿Pedimos otra?', 'Dale, pero invitás vos'], ['Esta está tremenda', 'Te dije que vinieras antes'], ['¿Y si pedimos papas?', 'Vos sí que sabés'], ['Mañana gimnasio, eh', 'Mañana, mañana...'], ['¿Vamos a medias?', 'Vos pagás, yo te debo']];
 const LAUGH = ['¡Jajaja!', 'Jajajá, qué bueno', '¡Me muero, jaja!', 'Jijiji', '¡Nooo, jajaja!', '¡Jajaja, pará!', 'Jua jua jua', '¡Qué personaje!', '¡Me hacés llorar, jaja!', 'Jajaja, contala de nuevo', '¡No puedo más, jaja!', 'Jajaja, ¡mentira!'];
 const PHILO = ['¿Y si la vida es espuma?', 'Somos lo que tomamos', 'Pienso, luego pido otra', 'Todo pasa, menos la sed', 'Vos sos un hermano para mí', 'El tiempo es una pinta', '¿Qué es un bar sin amigos?', 'Antes todo era campo', 'Yo de fútbol sé, eh',
   'La espuma es efímera', '¿Existimos o nos sirven?', 'El lunes arranco la dieta', 'La amistad es una ronda', 'Todo vuelve, como la sed', 'Yo antes jugaba bien', '¿Quién inventó el lunes?', 'Te digo algo: te aprecio', 'El lúpulo no miente', 'A mí nadie me entiende', '¿Y si ponemos un bar?', 'Yo vuelvo caminando, eh', 'La vida es un barril: se termina'];
@@ -335,7 +343,7 @@ function layout(f){
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
     tables.push({x:(c + .5) * W / cols, y:top + (r + .5) * (bot - top) / rows, r:44, n:0});
   stools = [];
-  const ns = Math.max(3, Math.min(7, Math.floor((W - gapW - 60) / 135)));
+  const ns = Math.max(5, Math.min(7, Math.floor((W - gapW - 60) / 135)));   /* cinco banquetas como mínimo */
   for (let i = 0; i < ns; i++) stools.push({bar:true, x:60 + i * (W - gapW - 120) / (ns - 1), y:CTR1 + 26, r:0, n:0});
   door = {x:W / 2, y:H - 6};
   world = {W, H, port:asp < 1};
@@ -626,9 +634,17 @@ function endPour(){
 function spawn(prog){
   const fs = stools.filter(t => !t.n);
   if (fs.length && (fs.length === stools.length || Math.random() < .5)){
-    const t = fs[Math.floor(Math.random() * fs.length)]; t.n = 1;
-    custs.push({id:++custId, skin:SKINS[Math.floor(Math.random() * SKINS.length)], hair:HAIRS[Math.floor(Math.random() * HAIRS.length)], style:Math.floor(Math.random() * 3), beard:Math.random() < .25, x:door.x, y:door.y, state:'in', table:t, seat:0, beer:BEERS[Math.floor(Math.random() * BEERS.length)],
-      pat:0, patMax:0, t:0, level:1, round:1, maxR:rounds(), chat:3, col:SHIRTS[Math.floor(Math.random() * SHIRTS.length)]});
+    /* a la barra van solos o de a dos (dos amigas, dos amigos o mezclados), en banquetas pegadas */
+    const adj = []; for (let k = 0; k + 1 < stools.length; k++) if (!stools[k].n && !stools[k + 1].n) adj.push(k);
+    const two = adj.length && Math.random() < .42, kind = Math.random(), k0 = two ? adj[Math.floor(Math.random() * adj.length)] : stools.indexOf(fs[Math.floor(Math.random() * fs.length)]), made = [];
+    for (let i = 0; i < (two ? 2 : 1); i++){
+      const t = stools[k0 + i], fem = two ? (kind < .4 ? true : kind < .8 ? false : i === 0) : Math.random() < .34; t.n = 1;
+      const c = {id:++custId, skin:SKINS[Math.floor(Math.random() * SKINS.length)], hair:HAIRS[Math.floor(Math.random() * HAIRS.length)], style:fem ? 1 : (Math.random() < .5 ? 0 : 2), beard:!fem && Math.random() < .3, fem,
+        x:door.x + (i ? 34 : 0), y:door.y + i * 22, state:'in', table:t, seat:0, beer:BEERS[Math.floor(Math.random() * BEERS.length)],
+        pat:0, patMax:0, t:0, level:1, round:1, maxR:rounds(), chat:3, col:SHIRTS[Math.floor(Math.random() * SHIRTS.length)]};
+      custs.push(c); made.push(c);
+    }
+    if (two){ made[0].mate = made[1]; made[1].mate = made[0]; made[0].duoT = 2.5 + Math.random() * 3; }
     return;
   }
   const free = tables.filter(t => !t.n);
@@ -772,8 +788,21 @@ function update(dt){
     if (busy >= (5 + 5 * prog) * nf) spawnT = 1.2;
     else { spawn(prog); spawnT = (time < 3 ? 4 : Math.max(1.8, 9.2 - 4.2 * prog) + Math.random() * 1.8) / nf; }
   }
+  for (const c of custs) if (c.mate && c.duoT != null){
+    const m = c.mate, ok = x => x.state === 'wait' || x.state === 'drink';
+    if (!ok(c) || !ok(m)) continue;
+    c.duoT -= dt;
+    if (c.duoT <= 0 && !(c.sayT > 0) && !(m.sayT > 0) && !c.reply && !m.reply){
+      const a = Math.random() < .5 ? c : m, b = a === c ? m : c, both = a.fem && b.fem, none = !a.fem && !b.fem;
+      const d = pick(both ? DUO_CHISME : none ? DUO_FUTBOL : DUO_MIXTO);
+      talk(a, d[0]); a.fun = !none; emote(a, both ? '👀' : none ? '⚽' : '🍻', .2);
+      b.reply = {txt:d[1], d:1.7, e:both ? '🐍' : none ? '😤' : '😂', fun:!none};
+      c.duoT = 7 + Math.random() * 6;
+    }
+  }
   let emoN = custs.filter(c => c.emoT > 0).length;
   for (const c of custs){
+    if (c.reply){ c.reply.d -= dt; if (c.reply.d <= 0){ if (c.state === 'wait' || c.state === 'drink'){ talk(c, c.reply.txt); c.fun = c.reply.fun; emote(c, c.reply.e, .2); } c.reply = null; } }
     if (c.emoT > 0) c.emoT -= dt;
     if (c.bumpT > 0) c.bumpT -= dt;
     if (c.emoQ){ c.emoQ.d -= dt; if (c.emoQ.d <= 0 && emoN < 3){ c.emo = c.emoQ.e; c.emoT = 2.4; c.emoQ = null; emoN++; } }
@@ -1193,7 +1222,7 @@ function draw(){
       const sp = sprite(c.col, c.skin, c.hair, dir, frame, !walking, false, c.style, c.beard);
       L.push({y:c.y, f:() => g.drawImage(sp, R(c.x) - 8, R(c.y) - 22 + dy)});
       if (c.state === 'drink'){
-        if (c.table.bar) L.push({y:CTR1 - 20, f:() => pintS(R(c.table.x) + 4, R(CTR1 - 16), c.beer.col, c.level)});
+        if (c.table.bar) L.push({y:CTR1 - 20, f:() => pintS(R(c.x) + 4, R(CTR1 - 16), c.beer.col, c.level)});
         else L.push({y:c.table.y + 1, f:() => pintS(R(c.table.x) + SEATS[c.seat][0] * 7, R(c.table.y) - 3 + SEATS[c.seat][1] * 4, c.beer.col, c.level)});
       }
     }
@@ -1391,7 +1420,7 @@ function overlay(now){
     const f = Math.round(Math.max(14, Math.min(18, 21 * ppu)));
     ctx.font = f + 'px ' + DISPLAY;
     const tw = ctx.measureText(nm).width, cw = Math.round(f * .5), bw = tw + cw + 19, bh = f + 14;
-    const x0 = Math.max(3, Math.min(VW - bw - 3, ax - bw / 2)), y0 = bar ? ay + 8 : ay - 8 - bh;
+    const x0 = Math.max(3, Math.min(VW - bw - 3, ax - bw / 2)), y0 = bar ? ay + 8 + (c.table.bar && stools.indexOf(c.table) % 2 ? bh + 4 : 0) : ay - 8 - bh;
     ctx.fillStyle = '#f3efe6'; rr(x0, y0, bw, bh, 7); ctx.fill();
     ctx.beginPath();
     if (bar){ ctx.moveTo(ax - 6, y0 + 1); ctx.lineTo(ax, y0 - 7); ctx.lineTo(ax + 6, y0 + 1); }
