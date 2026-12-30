@@ -135,6 +135,12 @@ body.over #ov:not(.hide) #card{animation:cardIn .45s cubic-bezier(.2,1.2,.4,1) b
 #fs[hidden]{display:none}
 #fsTip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;border:2px dashed var(--amber);background:rgba(245,200,0,.1);color:var(--amber);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #fsTip[hidden]{display:none}
+#fsTip{animation:fsPulse 1.5s ease-in-out infinite}
+@keyframes fsPulse{50%{background:rgba(245,200,0,.24);box-shadow:0 0 0 4px rgba(245,200,0,.18)}}
+#fsArrow{display:none;justify-content:center;height:26px;margin:6px 0 -6px;color:var(--amber);animation:arrowBob .7s ease-in-out infinite alternate}
+#fsArrow.on{display:flex}
+@keyframes arrowBob{from{transform:translateY(-5px)}to{transform:translateY(3px)}}
+#card.res #fsArrow{display:none!important}
 #fsTip svg{flex:none}
 #fsNote{margin:6px 0 0;font-size:13px;opacity:.7}
 #fsNote[hidden]{display:none}
@@ -164,6 +170,17 @@ body.over #ov:not(.hide) #card{animation:cardIn .45s cubic-bezier(.2,1.2,.4,1) b
 #act.on{display:block}
 #act.down{transform:translateY(4px);box-shadow:0 2px 0 #8a7100}
 #act.idle{background:#6b5a48;box-shadow:0 6px 0 #3b3128;color:#d8cbb5}
+.hint{position:fixed;z-index:4;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:2px;color:var(--amber);filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+.hint.on{display:flex}
+.hint b{padding:7px 12px;border-radius:10px;background:var(--amber);color:var(--ink);font-family:var(--display);font-weight:400;font-size:22px;line-height:1;letter-spacing:1px;text-align:center;white-space:nowrap;border:2px solid var(--ink)}
+.hint svg{animation:arrowBob .55s ease-in-out infinite alternate}
+#hintJoy{left:14px;bottom:150px}
+#hintAct{right:14px;bottom:140px}
+#hintAct svg{margin-right:43px;align-self:flex-end}
+#hintJoy svg{margin-left:54px;align-self:flex-start}
+#hintKey{left:50%;bottom:26px;transform:translateX(-50%)}
+#hintKey b{font-size:18px}
+@media (prefers-reduced-motion:reduce){.hint svg,#fsArrow,#fsTip{animation:none}}
 #joyB,#joyK{position:fixed;border-radius:50%;pointer-events:none;display:none;z-index:4}
 #joyB{width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(243,231,208,.45);background:rgba(243,231,208,.08)}
 #joyK{width:48px;height:48px;margin:-24px 0 0 -24px;background:rgba(243,231,208,.6)}
@@ -173,6 +190,9 @@ body.over #ov:not(.hide) #card{animation:cardIn .45s cubic-bezier(.2,1.2,.4,1) b
 <div id="play"><canvas id="gl"></canvas><canvas id="cv"></canvas><div id="danger" aria-hidden="true"></div><p id="nogl" hidden>Este navegador no pudo iniciar los gráficos 3D. Probá con Chrome o Safari actualizados.</p></div>
 <div id="joyB"></div><div id="joyK"></div>
 <button id="act" class="idle" aria-label="Acción">·</button>
+<div id="hintJoy" class="hint" aria-hidden="true"><b>Mové al personaje</b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17"/><path d="M5 13l7 7 7-7"/></svg></div>
+<div id="hintAct" class="hint" aria-hidden="true"><b>Cargá la pinta<br>y entregala</b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17"/><path d="M5 13l7 7 7-7"/></svg></div>
+<div id="hintKey" class="hint" aria-hidden="true"><b>Flechas: mové al personaje · Espacio: cargá y entregá</b></div>
 
 <style>
 #ov{position:fixed;inset:54px 0 0 0;z-index:5;display:flex;padding:10px;
@@ -267,6 +287,7 @@ body.attract #act,body.splash #act{display:none}
     <div id="mpBox" hidden><p id="mpStatus" role="status"></p><div id="mpLink" hidden><input id="mpUrl" readonly aria-label="Enlace de invitación"><button id="mpCopy" type="button">Copiar</button><button id="mpShare" type="button" hidden aria-label="Compartir enlace" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><ul id="mpList"></ul></div>
     <div id="charOpt" role="group" aria-label="Personaje"><button type="button" data-c="3" aria-pressed="true"><canvas width="16" height="24"></canvas>Tino</button><button type="button" data-c="4" aria-pressed="false"><canvas width="16" height="24"></canvas>Tina</button><button type="button" data-c="5" aria-pressed="false"><canvas width="16" height="24"></canvas>Rulo</button><button type="button" data-c="6" aria-pressed="false"><canvas width="16" height="24"></canvas>Colo</button></div>
     <div class="optRow"><div id="sndOpt" role="group" aria-label="Sonido"><span aria-hidden="true">♪</span><button type="button" data-m="0" aria-pressed="true">Todo</button><button type="button" data-m="1" aria-pressed="false">Efectos</button><button type="button" data-m="2" aria-pressed="false">Silencio</button></div><button id="stBtn" type="button" aria-label="Estadísticas" title="Estadísticas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6"/><path d="M12 20V5"/><path d="M19 20v-10"/></svg></button><button id="fs" type="button" hidden aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button></div>
+    <div id="fsArrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17"/><path d="M5 13l7 7 7-7"/></svg></div>
     <button id="fsTip" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>Mejor en pantalla completa: tocá acá</button>
     <p id="fsNote" hidden>Este navegador no dejó pasar a pantalla completa.</p>
     <div id="hs"></div>
@@ -507,7 +528,7 @@ function start(){
   layout(); use(players[me]);
   state = 'play'; time = 0; dmg = 0; tips = 0; served = 0; spawnT = 1; invuln = 0; shake = 0; pour = null;
   fetchHS();
-  hands = []; custs = []; texts = []; sayT = 0; carry = null; spills = []; tens = 0; tvNext = 25 + Math.random() * 25; tvGoal = 0; warn = 0; ending = 0; dWarn = 0; lastTick = 99; rareT = 20 + Math.random() * 40; tipI = -1; sfx('bell');
+  hands = []; custs = []; texts = []; sayT = 0; carry = null; spills = []; tens = 0; tvNext = 25 + Math.random() * 25; tvGoal = 0; warn = 0; ending = 0; dWarn = 0; lastTick = 99; rareT = 20 + Math.random() * 40; tipI = -1; tutStart(); sfx('bell');
   act.held = act.pressed = false;
   $('ov').classList.add('hide');
 }
@@ -1817,7 +1838,7 @@ function guestData(d){
   else if (d.t === 'lobby' && Array.isArray(d.L)){ voiceSync(d.L); if (state !== 'play') renderLobby(d.L); }
   else if (d.t === 'full') mpStatus('La sala ya tiene cuatro jugadores.');
   else if (d.t === 'start' && d.w){
-    endAttract(); $('medals').hidden = true;
+    endAttract(); $('medals').hidden = true; tutStart();
     players = [mkPlayer(net.myId, pChar, myName())]; me = 0; net.lastK = 0;
     layout(d.w); use(players[0]);
     custs = []; texts = []; spills = []; time = 0; ending = 0; dmg = 0; tips = 0; served = 0; tens = 0; tvGoal = 0; bannerT = 0; shake = 0;
@@ -1900,11 +1921,31 @@ $('mpCopy').addEventListener('click', () => {
 $('mpShare').addEventListener('click', () => { try { navigator.share({title:'Pinta Guys', text:'Vení a atender el bar conmigo', url:$('mpUrl').value}).catch(() => {}); } catch (e) {} });
 addEventListener('pointerdown', () => { if (net.mode === 'guest') startMusic(); }, {once:false, passive:true});
 
+/* ayuda de los primeros turnos: una flecha sobre cada control hasta que el jugador lo usa */
+const tut = {on:false, t:0, moved:false, acted:false, n:0};
+try { tut.n = +localStorage.getItem('pintaGuysTut') || 0; } catch (e) {}
+function tutStart(){ tut.on = tut.n < 3; tut.t = 0; tut.moved = false; tut.acted = false; if (tut.on){ tut.n++; try { localStorage.setItem('pintaGuysTut', String(tut.n)); } catch (e) {} } }
+function tutStep(dt){
+  let j = false, a = false, k = false;
+  if (state === 'play'){
+    tut.t += dt;
+    const q = players[me];
+    if (q && Math.hypot(q.inp.ix, q.inp.iy) > .3) tut.moved = true;
+    if (act.held || (q && q.inp.pc > 0)) tut.acted = true;
+    /* también vuelve si alguien se queda quieto: señal de que no entendió cómo se mueve */
+    const lost = !tut.moved && tut.t > 6;
+    if (touchOn){ j = !tut.moved && ((tut.on && tut.t < 14) || lost); a = !tut.acted && tut.on && (tut.moved || tut.t > 4.5) && tut.t < 18; }
+    else k = (tut.on && tut.t < 9 && !(tut.moved && tut.acted)) || lost;
+  }
+  if (j !== tut.j){ tut.j = j; $('hintJoy').classList.toggle('on', j); }
+  if (a !== tut.a){ tut.a = a; $('hintAct').classList.toggle('on', a); }
+  if (k !== tut.k){ tut.k = k; $('hintKey').classList.toggle('on', k); }
+}
 let last = performance.now(), lastTf = '', lastDg = '0.00', pourSnd = 0, pourLv = 0, pourOkAt = 0;
 const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  readInput();
+  readInput(); tutStep(dt);
   if (joy.id === null && joyRest !== (touchOn && state === 'play')) joyHome();
   if (attractOn && state === 'menu') attractStep(dt);
   if (state === 'play'){
@@ -1939,9 +1980,9 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 {
   const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen;
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const upd = () => { const on = !!isFs(), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; $('fs').setAttribute('aria-label', t); $('fs').title = t; $('fs').setAttribute('aria-pressed', on ? 'true' : 'false'); $('fsTip').hidden = on; };
+  const upd = () => { const on = !!isFs(), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; $('fs').setAttribute('aria-label', t); $('fs').title = t; $('fs').setAttribute('aria-pressed', on ? 'true' : 'false'); $('fsTip').hidden = on; $('fsArrow').classList.toggle('on', !on); };
   if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){
-    $('fs').hidden = false; $('fsTip').hidden = false;
+    $('fs').hidden = false; $('fsTip').hidden = false; $('fsArrow').classList.add('on');
     $('fsTip').addEventListener('click', () => $('fs').click());
     $('fs').addEventListener('click', () => {
       $('fsNote').hidden = true;
