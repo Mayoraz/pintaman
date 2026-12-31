@@ -671,7 +671,7 @@ function banner(m){ bannerMsg = m; bannerT = 2.8; sfx('bell'); }
 function say(m){ sayMsg = m; sayT = 1.3; }
 function float(x, y, txt, col){ texts.push({x, y, txt, col, t:1.1}); }
 let actor = null;
-function addDmg(n){ if (actor && actor.st) actor.st.err += n; dmg += n; if (dmg >= 100 && state === 'play' && !(ending > 0)){ ending = 5.99; lastTick = 99; banner('¡Se descontroló el bar!'); } }
+function addDmg(n){ if (actor && actor.st) actor.st.err += n; dmg += n / (1 + .2 * (players.length - 1)); if (dmg >= 100 && state === 'play' && !(ending > 0)){ ending = 5.99; lastTick = 99; banner('¡Se descontroló el bar!'); } }
 function pushOut(o, r, nudge){
   for (const t of tables){
     const dx = o.x - t.x, dy = o.y - t.y, d = Math.hypot(dx, dy) || .01, min = t.r + r;
@@ -861,7 +861,7 @@ function update(dt){
   }
   if (bannerT > 0) bannerT -= dt;
   if (rareT > 0) rareT -= dt;
-  const prog = time / 150, patNow = Math.max(10, 43 - 11 * prog) / (1 + .16 * (players.length - 1));
+  const prog = time / 150, patNow = Math.max(10, 43 - 11 * prog) / (1 + .03 * (players.length - 1));
   if (shake > 0) shake -= dt;
 
   for (const pl of players){ actor = pl; use(pl); stepPlayer(dt, pl); stow(pl); actor = null; if (state !== 'play') return; }
@@ -870,7 +870,7 @@ function update(dt){
   /* clientes */
   spawnT -= dt;
   if (spawnT <= 0){
-    const busy = custs.filter(c => c.state === 'wait' || c.state === 'in').length, nf = 1 + .55 * (players.length - 1);
+    const busy = custs.filter(c => c.state === 'wait' || c.state === 'in').length, nf = 1 + .28 * (players.length - 1);
     if (busy >= (5 + 5 * prog) * nf) spawnT = 1.2;
     else { spawn(prog); spawnT = (time < 3 ? 4 : Math.max(1.8, 9.2 - 4.2 * prog) + Math.random() * 1.8) / nf; }
   }
